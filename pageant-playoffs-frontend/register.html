@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - PageantPlayoffs</title>
+    <meta name="description" content="Join PageantPlayoffs to vote for your favorite contestants">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/auth-new.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <!-- Left Side - Family & Pet Image -->
+        <div class="auth-image-section">
+            <div class="image-overlay">
+                <div class="image-content">
+                    <div class="family-image">
+                        <!-- Stock family image will be displayed via CSS background */ -->
+                    </div>
+                    <div class="image-text">
+                        <h2>Start Your Journey</h2>
+                        <p>Join thousands of families who trust PageantPlayoffs for fair, exciting competitions and amazing prizes.</p>
+                        <div class="stats">
+                            <div class="stat">
+                                <span class="stat-number">50K+</span>
+                                <span class="stat-label">Happy Families</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">1M+</span>
+                                <span class="stat-label">Votes Cast</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">$500K+</span>
+                                <span class="stat-label">Prizes Awarded</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Register Form -->
+        <div class="auth-form-section">
+            <div class="form-container">
+                <div class="form-header">
+                    <img src="assets/logo.svg" alt="PageantPlayoffs" class="logo">
+                    <h1>Join the Fun</h1>
+                    <p>Create your account and start voting today</p>
+                </div>
+                
+                <div class="auth-form">
+                    <!-- Error Messages Container (will be populated by JavaScript) -->
+                    
+                    <!-- Social Signup -->
+                    <div class="social-login">
+                        <button class="btn btn--facebook" onclick="registerWithFacebook()">
+                            <img src="assets/icons/facebook.svg" alt="Facebook" class="social-icon">
+                            Continue with Facebook
+                        </button>
+                    </div>
+                    
+                    <div class="divider">
+                        <span>or sign up with email</span>
+                    </div>
+                    
+                    <!-- Email Registration -->
+                    <form id="register-form" class="form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName">First Name</label>
+                                <input type="text" id="firstName" name="firstName" required placeholder="Enter first name">
+                                <span class="error-message" id="firstName-error"></span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="lastName">Last Name</label>
+                                <input type="text" id="lastName" name="lastName" required placeholder="Enter last name">
+                                <span class="error-message" id="lastName-error"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" required placeholder="Enter your email">
+                            <span class="error-message" id="email-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="password-input">
+                                <input type="password" id="password" name="password" required placeholder="Create a password">
+                                <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                    👁️
+                                </button>
+                            </div>
+                            <span class="error-message" id="password-error"></span>
+                            <div class="password-requirements" style="margin-top: 0.5rem; font-size: 0.875rem; color: #6b7280;">
+                                <p style="margin: 0 0 0.25rem 0; font-weight: 500;">Password must contain:</p>
+                                <ul style="margin: 0; padding-left: 1.5rem; list-style: none;">
+                                    <li style="margin: 0.25rem 0;">✓ At least 8 characters</li>
+                                    <li style="margin: 0.25rem 0;">✓ One uppercase letter (A-Z)</li>
+                                    <li style="margin: 0.25rem 0;">✓ One lowercase letter (a-z)</li>
+                                    <li style="margin: 0.25rem 0;">✓ One special character (!@#$%^&*)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <div class="password-input">
+                                <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm your password">
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                    👁️
+                                </button>
+                            </div>
+                            <span class="error-message" id="confirmPassword-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="checkbox">
+                                <input type="checkbox" id="terms" name="terms" required>
+                                <span>I agree to the <a href="#terms" class="link">Terms of Service</a> and <a href="#privacy" class="link">Privacy Policy</a></span>
+                            </label>
+                            <span class="error-message" id="terms-error"></span>
+                        </div>
+                        
+                        <button type="submit" class="btn btn--primary btn--large">
+                            Create Account
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Already have an account? <a href="login.html" class="link">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth-manager.js"></script>
+</body>
+</html>

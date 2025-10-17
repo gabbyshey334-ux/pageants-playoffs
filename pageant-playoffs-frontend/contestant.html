@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contestant Profile - PageantPlayoffs</title>
+    <meta name="description" content="View contestant profile and cast your vote!">
+    <link rel="stylesheet" href="css/contestant-card.css">
+    <link rel="stylesheet" href="css/vote-packs.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body class="contestant-body">
+    <!-- Close Button -->
+    <button class="close-btn" onclick="window.history.back()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+    </button>
+
+    <!-- Contestant Card Modal -->
+    <div class="contestant-card-modal">
+        <div class="contestant-card-container">
+            <!-- Main Photo -->
+            <div class="contestant-photo-section">
+                <img id="contestant-photo" src="https://i.pravatar.cc/400?img=1" alt="Contestant" class="contestant-main-photo">
+                <div class="photo-overlay">
+                    <h2 class="contestant-name-overlay" id="contestant-name">Kingston</h2>
+                    <div class="contestant-age" id="contestant-age">3 years old</div>
+                </div>
+            </div>
+
+            <!-- Vote Button -->
+            <button class="vote-btn-mega" id="vote-btn">Vote</button>
+
+            <!-- Stats Row -->
+            <div class="stats-row-card">
+                <div class="stat-item-card">
+                    <div class="stat-rank" id="stat-rank">11<sup>th</sup></div>
+                    <div class="stat-label-small">leaderboard 🏆</div>
+                </div>
+                <div class="stat-item-card">
+                    <div class="stat-rank prize-rank" id="stat-prize">1<sup>st</sup></div>
+                    <div class="stat-label-small">Prize place</div>
+                </div>
+                <div class="stat-item-card">
+                    <div class="stat-number-card" id="stat-votes">20686</div>
+                    <div class="stat-label-small">votes</div>
+                </div>
+            </div>
+
+            <!-- Badges Row -->
+            <div class="badges-row-card">
+                <span class="badge-card qualification-badge">Qualification</span>
+                <span class="badge-card quarter-badge">⚡ Eligible for Quarter-Final</span>
+                <span class="badge-card streak-badge">🔥 NEW</span>
+            </div>
+
+            <!-- Currently Sharing Info -->
+            <div class="sharing-info">
+                <span class="sharing-icon">💜</span>
+                <span class="sharing-text">Currently sharing <strong>$300 + 3600 votes</strong></span>
+            </div>
+
+            <!-- Supporters Avatars -->
+            <div class="supporters-section">
+                <div class="supporters-avatars" id="supporters-avatars">
+                    <!-- Avatars will be dynamically added -->
+                </div>
+            </div>
+
+            <!-- Bio Section -->
+            <div class="bio-section">
+                <p class="bio-text" id="bio-text">
+                    The most adorable, caring little boy a one of a kind ball of energy! 
+                    He loves 🦕 & 🦖 & 🦈! He loves to be thanked around and tickled. 
+                    Loves playing with his cars & dinosaurs. Loves counting and coloring.
+                </p>
+            </div>
+
+            <!-- Parent Info -->
+            <div class="parent-info">
+                <img src="https://i.pravatar.cc/50?img=20" alt="Parent" class="parent-avatar">
+                <div class="parent-details">
+                    <div class="parent-name">Kensi Y.</div>
+                    <div class="parent-likes">🔥 4 Lightss</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons-row">
+                <button class="action-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    <span>My Lightss</span>
+                </button>
+                <button class="action-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                    </svg>
+                    <span>Share</span>
+                </button>
+                <button class="action-btn facebook-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                    <span>Follow</span>
+                </button>
+            </div>
+
+            <!-- Photos Section -->
+            <div class="photos-section">
+                <h3 class="section-title">Photos</h3>
+                <div class="photos-grid" id="photos-grid">
+                    <!-- Photos will be dynamically added -->
+                </div>
+                <button class="load-more-photos" id="load-more-photos">+ 5 Photos</button>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comments-section-card">
+                <h3 class="section-title">Comments</h3>
+                <div class="add-comment-card">
+                    <img src="https://i.pravatar.cc/40?img=30" alt="You" class="comment-avatar">
+                    <input type="text" placeholder="Add your comment..." class="comment-input">
+                    <button class="send-comment-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                <div class="comments-list-card" id="comments-list">
+                    <!-- Comments will be dynamically added -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vote Packs Modal -->
+    <div class="vote-modal-overlay" id="vote-modal">
+        <div class="vote-modal-container">
+            <button class="vote-modal-close" onclick="closeVoteModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <div class="vote-modal-header">
+                <div class="contestant-info-header">
+                    <img id="vote-modal-avatar" src="https://i.pravatar.cc/60?img=1" alt="Contestant" class="contestant-avatar-small">
+                    <h2 class="contestant-name-header" id="vote-modal-name">Kingston</h2>
+                </div>
+
+                <div class="contestant-stats-header">
+                    <div class="stat-header-item">
+                        <div class="stat-header-value" id="vote-modal-rank">11<sup>th</sup></div>
+                        <div class="stat-header-label">Leaderboard</div>
+                    </div>
+                    <div class="stat-header-item">
+                        <div class="stat-header-value" id="vote-modal-prize">1<sup>st</sup></div>
+                        <div class="stat-header-label">Prize Place</div>
+                    </div>
+                    <div class="stat-header-item">
+                        <div class="stat-header-value" id="vote-modal-votes">20686</div>
+                        <div class="stat-header-label">votes</div>
+                    </div>
+                </div>
+
+                <div class="contestant-badges-header">
+                    <span class="badge-header badge-qualification">Qualification</span>
+                    <span class="badge-header badge-quarter">⚡ Eligible for Quarter Final</span>
+                    <span class="badge-header badge-top">🔥 NEW</span>
+                </div>
+
+                <div class="winning-info">
+                    <span>🎁</span>
+                    <span>Currently winning $300 + 3600 votes</span>
+                </div>
+            </div>
+
+            <div class="vote-packs-section" id="vote-packs-section">
+                <div class="vote-packs-grid">
+                    <div class="vote-pack-card" onclick="selectPack('free')">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">Free Vote</div>
+                        <div class="vote-pack-cooldown">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <span>Every 10 min</span>
+                        </div>
+                        <button class="vote-pack-price free">Free</button>
+                    </div>
+
+                    <div class="vote-pack-card" onclick="selectPack(10, 1)">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">10 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$1</button>
+                    </div>
+
+                    <div class="vote-pack-card" onclick="selectPack(25, 2.50)">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">25 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$2.50</button>
+                    </div>
+
+                    <div class="vote-pack-card" onclick="selectPack(60, 5)">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">60 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$5</button>
+                    </div>
+
+                    <div class="vote-pack-card" onclick="selectPack(150, 10)">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">150 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$10</button>
+                    </div>
+
+                    <div class="vote-pack-card popular" onclick="selectPack(400, 25)">
+                        <span class="popular-badge">Popular</span>
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">400 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$25</button>
+                        <div class="vote-pack-savings">Best Value</div>
+                    </div>
+
+                    <div class="vote-pack-card" onclick="selectPack(900, 50)">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">900 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$50</button>
+                    </div>
+
+                    <div class="vote-pack-card" onclick="selectPack(2000, 100)">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">2,000 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$100</button>
+                    </div>
+
+                    <div class="vote-pack-card" onclick="selectPack(5000, 250)">
+                        <div class="vote-pack-icon"></div>
+                        <div class="vote-pack-votes">5,000 Votes</div>
+                        <div class="vote-pack-cooldown" style="visibility: hidden;">-</div>
+                        <button class="vote-pack-price paid">$250</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-section" id="payment-section">
+                <div class="payment-header">
+                    <h3 class="payment-title">Complete Your Purchase</h3>
+                    <p class="payment-subtitle">Secure payment powered by Stripe</p>
+                </div>
+
+                <form class="payment-form" id="payment-form">
+                    <div class="form-group">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input type="text" class="form-input" placeholder="123" maxlength="3">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" class="form-input" placeholder="John Doe">
+                    </div>
+
+                    <button type="submit" class="payment-button">
+                        Pay <span id="payment-amount">$0.00</span>
+                    </button>
+
+                    <div class="payment-secure">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Secure payment • SSL encrypted</span>
+                    </div>
+                </form>
+            </div>
+
+            <div class="success-message" id="success-message">
+                <div class="success-icon-large">🎉</div>
+                <h3 class="success-title">Votes Cast Successfully!</h3>
+                <p class="success-text">Your <strong id="success-votes">0</strong> votes have been added!</p>
+                <button class="success-button" onclick="closeVoteModal()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/diamond-generator.js"></script>
+    <script src="js/vote-packs.js"></script>
+    <script src="js/contestant-card.js"></script>
+</body>
+</html>

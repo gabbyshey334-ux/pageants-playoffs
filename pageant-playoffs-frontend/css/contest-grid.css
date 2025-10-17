@@ -1,0 +1,217 @@
+/* Bidiboo-Style Contest Grid */
+
+.contest-tabs-section {
+    background: var(--white);
+    border-bottom: 2px solid var(--gray-200);
+    padding: 0;
+}
+
+.contest-tabs {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: var(--spacing-4) var(--spacing-6);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.tab-btn:hover {
+    color: var(--primary-purple);
+}
+
+.tab-btn.active {
+    color: var(--primary-purple);
+    border-bottom-color: var(--primary-purple);
+}
+
+/* Contest Grid Section */
+.contest-grid-section {
+    padding: var(--spacing-12) 0;
+    background: var(--gray-50);
+}
+
+.contest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--spacing-8);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Large Contest Card */
+.contest-card-large {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: var(--transition-base);
+    cursor: pointer;
+    position: relative;
+}
+
+.contest-card-large:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Date Badge */
+.date-badge {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.95);
+    color: #E91E63;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    z-index: 10;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.contest-image {
+    position: relative;
+    width: 100%;
+    padding-top: 100%; /* 1:1 Aspect Ratio */
+    overflow: hidden;
+    background: var(--gray-200);
+}
+
+.contest-image img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: var(--transition-base);
+}
+
+.contest-card-large:hover .contest-image img {
+    transform: scale(1.05);
+}
+
+/* Winner Overlay */
+.winner-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.category-label {
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.contest-card-info {
+    padding: var(--spacing-4);
+    text-align: center;
+}
+
+.prize-badge-large {
+    background: #10b981;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: var(--spacing-2);
+}
+
+.winner-card .prize-badge-large {
+    background: #10b981;
+}
+
+.ongoing-card .prize-badge-large {
+    background: #10b981;
+}
+
+.contest-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    font-size: 13px;
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+.contest-stats-row span {
+    white-space: nowrap;
+}
+
+/* Winners Tab Specific */
+.winners-header {
+    text-align: center;
+    padding: var(--spacing-8) 0 var(--spacing-6);
+}
+
+.winners-header h2 {
+    font-size: var(--font-size-3xl);
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: var(--spacing-2);
+}
+
+.winners-header p {
+    font-size: var(--font-size-lg);
+    color: #E91E63;
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .contest-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: var(--spacing-6);
+    }
+    
+    .contest-card-title {
+        font-size: var(--font-size-lg);
+    }
+    
+    .tab-btn {
+        font-size: var(--font-size-sm);
+        padding: var(--spacing-3) var(--spacing-4);
+    }
+}
+
+@media (max-width: 480px) {
+    .contest-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-5);
+    }
+    
+    .contest-grid-section {
+        padding: var(--spacing-8) 0;
+    }
+}

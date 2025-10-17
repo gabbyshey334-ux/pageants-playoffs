@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Test - PageantPlayoffs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .status.pending {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .status.success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status.error {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .links {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        
+        .links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 20px;
+        }
+        
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 Connection Test</h1>
+        <p>Test the connection between frontend and backend</p>
+        
+        <div class="test-section">
+            <h3>1. Backend Health Check</h3>
+            <p style="font-size: 14px; color: #666;">Testing: http://localhost:3000/api/health</p>
+            <span class="status pending" id="health-status">Pending</span>
+            <div class="result" id="health-result" style="display: none;"></div>
+            <button class="btn" onclick="testHealth()">Test Health</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. Environment Variables</h3>
+            <p style="font-size: 14px; color: #666;">Testing: http://localhost:3000/api/test-env</p>
+            <span class="status pending" id="env-status">Pending</span>
+            <div class="result" id="env-result" style="display: none;"></div>
+            <button class="btn" onclick="testEnv()">Test Environment</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. Get Active Contests</h3>
+            <p style="font-size: 14px; color: #666;">Testing: http://localhost:3000/api/contests</p>
+            <span class="status pending" id="contests-status">Pending</span>
+            <div class="result" id="contests-result" style="display: none;"></div>
+            <button class="btn" onclick="testContests()">Test Contests</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. Test Login (Optional)</h3>
+            <p style="font-size: 14px; color: #666;">Test login with credentials</p>
+            <input type="email" id="test-email" placeholder="Email" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; width: 100%; margin-bottom: 10px;">
+            <input type="password" id="test-password" placeholder="Password" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; width: 100%; margin-bottom: 10px;">
+            <span class="status pending" id="login-status">Pending</span>
+            <div class="result" id="login-result" style="display: none;"></div>
+            <button class="btn" onclick="testLogin()">Test Login</button>
+        </div>
+        
+        <button class="btn" onclick="runAllTests()" style="width: 100%; margin-top: 20px;">Run All Tests</button>
+        
+        <div class="links">
+            <a href="index.html">← Back to Home</a>
+            <a href="login.html">Login Page</a>
+            <a href="register.html">Register Page</a>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+        
+        async function testHealth() {
+            const statusEl = document.getElementById('health-status');
+            const resultEl = document.getElementById('health-result');
+            
+            statusEl.textContent = 'Testing...';
+            statusEl.className = 'status pending';
+            resultEl.style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/health`);
+                const data = await response.json();
+                
+                statusEl.textContent = '✓ Success';
+                statusEl.className = 'status success';
+                resultEl.textContent = JSON.stringify(data, null, 2);
+                resultEl.style.display = 'block';
+            } catch (error) {
+                statusEl.textContent = '✗ Failed';
+                statusEl.className = 'status error';
+                resultEl.textContent = `Error: ${error.message}\n\nMake sure the backend is running on port 3000`;
+                resultEl.style.display = 'block';
+            }
+        }
+        
+        async function testEnv() {
+            const statusEl = document.getElementById('env-status');
+            const resultEl = document.getElementById('env-result');
+            
+            statusEl.textContent = 'Testing...';
+            statusEl.className = 'status pending';
+            resultEl.style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/test-env`);
+                const data = await response.json();
+                
+                statusEl.textContent = '✓ Success';
+                statusEl.className = 'status success';
+                resultEl.textContent = JSON.stringify(data, null, 2);
+                resultEl.style.display = 'block';
+            } catch (error) {
+                statusEl.textContent = '✗ Failed';
+                statusEl.className = 'status error';
+                resultEl.textContent = `Error: ${error.message}`;
+                resultEl.style.display = 'block';
+            }
+        }
+        
+        async function testContests() {
+            const statusEl = document.getElementById('contests-status');
+            const resultEl = document.getElementById('contests-result');
+            
+            statusEl.textContent = 'Testing...';
+            statusEl.className = 'status pending';
+            resultEl.style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/contests`);
+                const data = await response.json();
+                
+                statusEl.textContent = '✓ Success';
+                statusEl.className = 'status success';
+                resultEl.textContent = JSON.stringify(data, null, 2);
+                resultEl.style.display = 'block';
+            } catch (error) {
+                statusEl.textContent = '✗ Failed';
+                statusEl.className = 'status error';
+                resultEl.textContent = `Error: ${error.message}`;
+                resultEl.style.display = 'block';
+            }
+        }
+        
+        async function testLogin() {
+            const statusEl = document.getElementById('login-status');
+            const resultEl = document.getElementById('login-result');
+            const email = document.getElementById('test-email').value;
+            const password = document.getElementById('test-password').value;
+            
+            if (!email || !password) {
+                alert('Please enter email and password');
+                return;
+            }
+            
+            statusEl.textContent = 'Testing...';
+            statusEl.className = 'status pending';
+            resultEl.style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    statusEl.textContent = '✓ Login Success';
+                    statusEl.className = 'status success';
+                    resultEl.textContent = `User: ${data.user?.name || data.user?.email}\nToken: ${data.token?.substring(0, 20)}...`;
+                } else {
+                    statusEl.textContent = '✗ Login Failed';
+                    statusEl.className = 'status error';
+                    resultEl.textContent = `Error: ${data.error || 'Unknown error'}`;
+                }
+                resultEl.style.display = 'block';
+            } catch (error) {
+                statusEl.textContent = '✗ Failed';
+                statusEl.className = 'status error';
+                resultEl.textContent = `Error: ${error.message}`;
+                resultEl.style.display = 'block';
+            }
+        }
+        
+        async function runAllTests() {
+            await testHealth();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await testEnv();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await testContests();
+        }
+        
+        // Auto-run health check on load
+        window.addEventListener('load', () => {
+            setTimeout(testHealth, 500);
+        });
+    </script>
+</body>
+</html>

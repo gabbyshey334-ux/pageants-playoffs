@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Messages Test - PageantPlayoffs</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/auth-new.css">
+    <style>
+        body {
+            font-family: var(--font-family);
+            background: var(--gray-50);
+            margin: 0;
+            padding: 20px;
+        }
+        .test-section {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-6);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .test-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-3);
+            margin-top: var(--spacing-4);
+        }
+        .btn-test {
+            padding: var(--spacing-3) var(--spacing-4);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            background: var(--white);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            transition: all 0.2s;
+        }
+        .btn-test:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-400);
+        }
+        .btn-test.error { border-color: var(--secondary-orange); color: var(--secondary-orange); }
+        .btn-test.success { border-color: #16a34a; color: #16a34a; }
+    </style>
+</head>
+<body>
+    <div class="test-section">
+        <h1>🎨 Error Messages Test</h1>
+        <p>Test the professional error and success message displays on the login and register forms.</p>
+
+        <div class="test-buttons">
+            <button class="btn-test" onclick="testLoginErrors()">Test Login Form Errors</button>
+            <button class="btn-test" onclick="testRegisterErrors()">Test Register Form Errors</button>
+            <button class="btn-test success" onclick="testSuccessMessages()">Test Success Messages</button>
+            <button class="btn-test" onclick="testFieldErrors()">Test Field Validation Errors</button>
+            <button class="btn-test error" onclick="clearAllErrors()">Clear All Messages</button>
+        </div>
+
+        <div style="margin-top: var(--spacing-6);">
+            <h3>📋 Test Forms</h3>
+            <div class="auth-form">
+                <!-- Error messages will appear here -->
+
+                <div class="social-login">
+                    <button class="btn btn--facebook">Test Facebook Login</button>
+                </div>
+
+                <div class="divider">
+                    <span>or test with email</span>
+                </div>
+
+                <form class="form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="test-email">Email Address</label>
+                        <input type="email" id="test-email" name="email" placeholder="Enter your email">
+                        <span class="error-message" id="email-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="test-password">Password</label>
+                        <input type="password" id="test-password" name="password" placeholder="Enter your password">
+                        <span class="error-message" id="password-error"></span>
+                    </div>
+
+                    <button type="button" class="btn btn--primary btn--large">Test Button</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth-manager.js"></script>
+
+    <script>
+        // Initialize auth manager to get access to methods
+        let authManager;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Wait for auth manager to initialize
+            setTimeout(() => {
+                authManager = window.authManager;
+            }, 500);
+        });
+
+        function testLoginErrors() {
+            if (!authManager) return;
+
+            const errors = [
+                'Invalid email or password. Please check your credentials.',
+                'Cannot connect to server. Please ensure the backend is running on http://localhost:3000',
+                'Your account has been temporarily locked due to too many failed login attempts.',
+                'Please verify your email address before logging in.'
+            ];
+
+            const randomError = errors[Math.floor(Math.random() * errors.length)];
+            authManager.showFormError(randomError);
+        }
+
+        function testRegisterErrors() {
+            if (!authManager) return;
+
+            const errors = [
+                'An account with this email already exists. Please try logging in instead.',
+                'Password must be at least 8 characters long and contain uppercase, lowercase, and special characters.',
+                'Please accept the Terms of Service and Privacy Policy to continue.',
+                'Registration failed. Please check your information and try again.',
+                'Cannot connect to server. Please ensure the backend is running on http://localhost:3000'
+            ];
+
+            const randomError = randomError = errors[Math.floor(Math.random() * errors.length)];
+            authManager.showFormError(randomError);
+        }
+
+        function testSuccessMessages() {
+            if (!authManager) return;
+
+            const messages = [
+                'Login successful! Redirecting...',
+                'Registration successful! Redirecting...',
+                'Password reset email sent successfully!',
+                'Account verified successfully!'
+            ];
+
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            authManager.showFormSuccess(randomMessage);
+        }
+
+        function testFieldErrors() {
+            if (!authManager) return;
+
+            // Clear existing errors
+            authManager.clearErrors();
+
+            // Show field-specific errors
+            authManager.showFieldError('email', 'Please enter a valid email address');
+            authManager.showFieldError('password', 'Password must be at least 8 characters long');
+
+            // Add error styling to inputs
+            document.getElementById('test-email').closest('.form-group').classList.add('error');
+            document.getElementById('test-password').closest('.form-group').classList.add('error');
+        }
+
+        function clearAllErrors() {
+            if (!authManager) return;
+
+            // Clear field errors
+            authManager.clearErrors();
+
+            // Clear form errors
+            document.querySelectorAll('.form-error, .form-success').forEach(el => el.remove());
+
+            // Remove error styling
+            document.querySelectorAll('.form-group.error').forEach(el => el.classList.remove('error'));
+        }
+    </script>
+</body>
+</html>

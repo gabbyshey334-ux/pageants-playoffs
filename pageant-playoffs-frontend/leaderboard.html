@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contest Leaderboard - PageantPlayoffs</title>
+    <meta name="description" content="View the contest leaderboard and vote for your favorite contestants!">
+    <link rel="stylesheet" href="css/leaderboard-ultimate.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body class="leaderboard-body">
+    <div class="ultimate-header">
+        <div class="header-glow"></div>
+        <div class="header-content">
+            <a href="index.html" class="logo-link">
+                <img src="assets/logo.svg" alt="PageantPlayoffs" class="header-logo">
+                <span class="logo-text">PageantPlayoffs</span>
+            </a>
+            <nav class="header-nav">
+                <a href="contest.html" class="nav-item">Contests</a>
+                <a href="login.html" class="nav-item">Sign In</a>
+                <button class="participate-header-btn">Join Now</button>
+            </nav>
+        </div>
+    </div>
+
+    <div class="mega-container">
+        <div class="contest-hero-banner">
+            <div class="hero-particles"></div>
+            <div class="hero-content">
+                <div class="contest-badge-mega" id="contest-stage">QUALIFICATION</div>
+                <h1 class="contest-mega-title" id="contest-name">Halloween 🎃 Contest</h1>
+                <div class="contest-stats-mega">
+                    <div class="stat-mega">
+                        <div class="stat-number" id="total-contestants">1,922</div>
+                        <div class="stat-label">Contestants</div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-mega">
+                        <div class="stat-number" id="time-left">12 Days</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-mega prize-stat">
+                        <div class="stat-number prize-glow" id="prize-pool">$3,615</div>
+                        <div class="stat-label">Prize Pool</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="leaderboard-ultimate" id="leaderboard-container">
+            <canvas id="particles-canvas"></canvas>
+            <svg class="mega-path-svg" id="mega-path-svg"></svg>
+            <div class="contestants-mega" id="contestants-mega"></div>
+            <div class="decorations-mega" id="decorations-mega"></div>
+        </div>
+
+        <button class="mega-participate-btn" onclick="window.location.href='register.html'">
+            <span class="btn-glow"></span>
+            <span class="btn-text">🚀 JOIN CONTEST NOW</span>
+        </button>
+    </div>
+
+    <button class="scroll-top-mega" id="scroll-top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M18 15l-6-6-6 6"/>
+        </svg>
+    </button>
+
+    <script src="js/api.js"></script>
+    <script src="js/leaderboard-ultimate.js"></script>
+</body>
+</html>

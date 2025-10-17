@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PageantPlayoffs</title>
+    <meta name="description" content="Admin dashboard for PageantPlayoffs platform">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body class="admin-body">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <img src="assets/logo.svg" alt="PageantPlayoffs" class="logo">
+            <span>Admin</span>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="nav-item active" data-tab="dashboard">
+                <span class="icon">📊</span>
+                Dashboard
+            </a>
+            <a href="#contests" class="nav-item" data-tab="contests">
+                <span class="icon">🏆</span>
+                Contests
+            </a>
+            <a href="#contestants" class="nav-item" data-tab="contestants">
+                <span class="icon">👥</span>
+                Contestants
+            </a>
+            <a href="#users" class="nav-item" data-tab="users">
+                <span class="icon">👤</span>
+                Users
+            </a>
+            <a href="#payments" class="nav-item" data-tab="payments">
+                <span class="icon">💳</span>
+                Payments
+            </a>
+            <a href="#analytics" class="nav-item" data-tab="analytics">
+                <span class="icon">📈</span>
+                Analytics
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <button class="btn btn--outline" onclick="logout()">
+                <span class="icon">🚪</span>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Header -->
+        <header class="admin-header">
+            <h1>Admin Dashboard</h1>
+            <div class="header-actions">
+                <button class="btn btn--primary" onclick="createNewContest()">
+                    + New Contest
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Tab -->
+        <section class="admin-tab active" id="dashboard-tab">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-revenue">$0</div>
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-change positive">+12% this month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-users">0</div>
+                    <div class="stat-label">Active Users</div>
+                    <div class="stat-change positive">+8% this week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-contests">0</div>
+                    <div class="stat-label">Total Contests</div>
+                    <div class="stat-change">Active</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-votes">0</div>
+                    <div class="stat-label">Total Votes</div>
+                    <div class="stat-change positive">+15% today</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="chart-container">
+                    <h3>Revenue Over Time</h3>
+                    <canvas id="revenue-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Vote Distribution</h3>
+                    <canvas id="votes-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h3>Recent Activity</h3>
+                <div class="activity-list" id="recent-activity">
+                    <!-- Activity items will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Contests Tab -->
+        <section class="admin-tab" id="contests-tab">
+            <div class="tab-header">
+                <h2>Manage Contests</h2>
+                <button class="btn btn--primary" onclick="createNewContest()">
+                    + Create Contest
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Level</th>
+                            <th>Prize Pool</th>
+                            <th>Contestants</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contests-table">
+                        <!-- Contest rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Contestants Tab -->
+        <section class="admin-tab" id="contestants-tab">
+            <div class="tab-header">
+                <h2>Manage Contestants</h2>
+                <button class="btn btn--primary" onclick="bulkUploadContestants()">
+                    📁 Bulk Upload
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contest</th>
+                            <th>Votes</th>
+                            <th>Rank</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contestants-table">
+                        <!-- Contestant rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Users Tab -->
+        <section class="admin-tab" id="users-tab">
+            <div class="tab-header">
+                <h2>Manage Users</h2>
+                <div class="search-bar">
+                    <input type="text" placeholder="Search users..." id="user-search">
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Total Spent</th>
+                            <th>Votes Cast</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table">
+                        <!-- User rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Payments Tab -->
+        <section class="admin-tab" id="payments-tab">
+            <div class="tab-header">
+                <h2>Payment History</h2>
+                <div class="filters">
+                    <select id="payment-status-filter">
+                        <option value="">All Status</option>
+                        <option value="succeeded">Succeeded</option>
+                        <option value="pending">Pending</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>User</th>
+                            <th>Amount</th>
+                            <th>Votes</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payments-table">
+                        <!-- Payment rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Analytics Tab -->
+        <section class="admin-tab" id="analytics-tab">
+            <div class="tab-header">
+                <h2>Advanced Analytics</h2>
+                <div class="date-range">
+                    <input type="date" id="start-date">
+                    <input type="date" id="end-date">
+                    <button class="btn btn--secondary" onclick="updateAnalytics()">Update</button>
+                </div>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="chart-container">
+                    <h3>Contest Performance</h3>
+                    <canvas id="contest-performance-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>User Engagement</h3>
+                    <canvas id="engagement-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Revenue by Contest Level</h3>
+                    <canvas id="revenue-level-chart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Create Contest Modal -->
+    <div class="modal" id="create-contest-modal">
+        <div class="modal-content">
+            <button class="modal-close" aria-label="Close modal">&times;</button>
+            <h2>Create New Contest</h2>
+            <form id="create-contest-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contest-title">Contest Title</label>
+                        <input type="text" id="contest-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contest-level">Level</label>
+                        <select id="contest-level" required>
+                            <option value="city">City</option>
+                            <option value="state">State</option>
+                            <option value="national">National</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contest-description">Description</label>
+                    <textarea id="contest-description" rows="3"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prize-pool">Prize Pool ($)</label>
+                        <input type="number" id="prize-pool" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="end-date">End Date</label>
+                        <input type="date" id="end-date" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn--primary">Create Contest</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Upload Modal -->
+    <div class="modal" id="bulk-upload-modal">
+        <div class="modal-content">
+            <button class="modal-close" aria-label="Close modal">&times;</button>
+            <h2>Bulk Upload Contestants</h2>
+            <form id="bulk-upload-form">
+                <div class="form-group">
+                    <label for="contest-select">Select Contest</label>
+                    <select id="contest-select" required>
+                        <!-- Contests will be populated here -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="csv-file">Upload CSV File</label>
+                    <input type="file" id="csv-file" accept=".csv" required>
+                    <p class="help-text">Format: name,email,description,image_url</p>
+                </div>
+                
+                <button type="submit" class="btn btn--primary">Upload Contestants</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="assets/logo.svg" alt="PageantPlayoffs" class="logo">
+                    <p>&copy; 2024 PageantPlayoffs. All rights reserved.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#terms">Terms</a>
+                    <a href="#privacy">Privacy</a>
+                    <a href="#contact">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

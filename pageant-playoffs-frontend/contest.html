@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Contests - PageantPlayoffs</title>
+    <meta name="description" content="Discover exciting pageant contests and compete for amazing prizes!">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/homepage-new.css">
+    <link rel="stylesheet" href="css/contests-page.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header-new">
+        <nav class="nav-new">
+            <div class="nav-brand-new">
+                <img src="assets/logo.svg" alt="PageantPlayoffs" class="logo-new">
+                <span class="brand-text-new">PageantPlayoffs</span>
+            </div>
+            <div class="nav-links-new">
+                <a href="index.html" class="nav-link-new">Home</a>
+                <a href="contest.html" class="nav-link-new active">Contests</a>
+                <a href="login.html" class="nav-link-new">Sign In</a>
+            </div>
+            <button class="nav-toggle-new" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+        <div class="header-cta">
+            <button class="btn-cta-header" onclick="window.location.href='register.html'">PARTICIPATE FOR FREE</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Page Hero -->
+        <section class="contests-hero">
+            <div class="container">
+                <div class="contests-hero-content">
+                    <h1 class="contests-hero-title">Discover Your <span class="highlight-gradient">Perfect Contest</span></h1>
+                    <p class="contests-hero-subtitle">Join thousands competing for prestigious titles and amazing prizes</p>
+                    
+                    <!-- Search Bar -->
+                    <div class="search-bar-wrapper">
+                        <div class="search-bar">
+                            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input type="text" id="contest-search" placeholder="Search contests by name, category, or prize..." class="search-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contest Tabs -->
+        <section class="contests-tabs-section">
+            <div class="container">
+                <div class="contests-tabs">
+                    <button class="contests-tab-btn active" data-tab="ongoing">
+                        <span class="tab-icon">🔥</span>
+                        <span>ONGOING</span>
+                        <span class="tab-count" id="ongoing-count">0</span>
+                    </button>
+                    <button class="contests-tab-btn" data-tab="winners">
+                        <span class="tab-icon">🏆</span>
+                        <span>WINNERS</span>
+                        <span class="tab-count" id="winners-count">0</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contest Grid -->
+        <section class="contests-grid-section">
+            <div class="container">
+                <!-- Filter Bar -->
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label class="filter-label">Category:</label>
+                        <select id="category-filter" class="filter-select">
+                            <option value="all">All Categories</option>
+                            <option value="baby">Baby</option>
+                            <option value="kids">Kids</option>
+                            <option value="teen">Teen</option>
+                            <option value="adult">Adult</option>
+                            <option value="couple">Couple</option>
+                            <option value="pet">Pet</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Prize Range:</label>
+                        <select id="prize-filter" class="filter-select">
+                            <option value="all">All Prizes</option>
+                            <option value="0-1000">Under $1,000</option>
+                            <option value="1000-5000">$1,000 - $5,000</option>
+                            <option value="5000-10000">$5,000 - $10,000</option>
+                            <option value="10000+">$10,000+</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Sort By:</label>
+                        <select id="sort-filter" class="filter-select">
+                            <option value="ending-soon">Ending Soon</option>
+                            <option value="newest">Newest</option>
+                            <option value="prize-high">Highest Prize</option>
+                            <option value="most-popular">Most Popular</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Contest Grid -->
+                <div class="contests-grid" id="contests-grid">
+                    <!-- Contest cards will be dynamically loaded here -->
+                </div>
+                
+                <!-- Loading State -->
+                <div class="loading-state" id="loading-contests">
+                    <div class="loading-spinner"></div>
+                    <p>Loading amazing contests...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="empty-state" style="display: none;">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No contests found</h3>
+                    <p>Try adjusting your filters or search terms</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-new">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-brand-new">
+                        <img src="assets/logo.svg" alt="PageantPlayoffs" class="footer-logo">
+                        <span class="footer-brand-text">PageantPlayoffs</span>
+                    </div>
+                    <p class="footer-description">The future of pageant competition. Compete, win, and achieve your dreams.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>CONTESTS</h4>
+                    <ul>
+                        <li><a href="contest.html">Browse Contests</a></li>
+                        <li><a href="register.html">Join Contest</a></li>
+                        <li><a href="#categories">Categories</a></li>
+                        <li><a href="#prizes">Prizes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>COMPANY</h4>
+                    <ul>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>LEGAL</h4>
+                    <ul>
+                        <li><a href="#terms">Terms of Service</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#cookies">Cookie Policy</a></li>
+                        <li><a href="#refund">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PageantPlayoffs. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth-manager.js"></script>
+    <script src="js/contests-page.js"></script>
+</body>
+</html>

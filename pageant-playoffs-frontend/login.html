@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - PageantPlayoffs</title>
+    <meta name="description" content="Login to PageantPlayoffs to vote for your favorite contestants">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/auth-new.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <!-- Left Side - Family & Pet Image -->
+        <div class="auth-image-section">
+            <div class="image-overlay">
+                <div class="image-content">
+                    <div class="family-image">
+                        <!-- Stock family image will be displayed via CSS background */ -->
+                    </div>
+                    <div class="image-text">
+                        <h2>Join Our Community</h2>
+                        <p>Connect with families worldwide and vote for your favorite contestants in the ultimate pageant experience.</p>
+                        <div class="stats">
+                            <div class="stat">
+                                <span class="stat-number">50K+</span>
+                                <span class="stat-label">Happy Families</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">1M+</span>
+                                <span class="stat-label">Votes Cast</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">$500K+</span>
+                                <span class="stat-label">Prizes Awarded</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Login Form -->
+        <div class="auth-form-section">
+            <div class="form-container">
+                <div class="form-header">
+                    <img src="assets/logo.svg" alt="PageantPlayoffs" class="logo">
+                    <h1>Welcome Back</h1>
+                    <p>Sign in to continue your voting journey</p>
+                </div>
+                
+                <div class="auth-form">
+                    <!-- Error Messages Container (will be populated by JavaScript) -->
+                    
+                    <!-- Social Login -->
+                    <div class="social-login">
+                        <button class="btn btn--facebook" onclick="loginWithFacebook()">
+                            <img src="assets/icons/facebook.svg" alt="Facebook" class="social-icon">
+                            Continue with Facebook
+                        </button>
+                    </div>
+                    
+                    <div class="divider">
+                        <span>or sign in with email</span>
+                    </div>
+                    
+                    <!-- Email Login -->
+                    <form id="login-form" class="form">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" required placeholder="Enter your email">
+                            <span class="error-message" id="email-error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="password-input">
+                                <input type="password" id="password" name="password" required placeholder="Enter your password">
+                                <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                    👁️
+                                </button>
+                            </div>
+                            <span class="error-message" id="password-error"></span>
+                        </div>
+                        
+                        <div class="form-options">
+                            <label class="checkbox">
+                                <input type="checkbox" id="remember-me" name="remember">
+                                <span>Remember me</span>
+                            </label>
+                            <a href="#forgot-password" class="link">Forgot password?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn btn--primary btn--large">
+                            Sign In
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Don't have an account? <a href="register.html" class="link">Create one here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth-manager.js"></script>
+</body>
+</html>
