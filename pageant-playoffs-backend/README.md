@@ -1,104 +1,167 @@
 # PageantPlayoffs Backend
 
-## Quick Start
+The backend API for the PageantPlayoffs platform, built with Node.js, Express, Supabase, and Stripe.
 
-### 1. Install Dependencies
-```bash
-npm install
+## 🚀 Features
+
+- **RESTful API** with Express.js
+- **User Authentication** with Supabase and Facebook OAuth
+- **Payment Processing** with Stripe
+- **Database Management** with Supabase PostgreSQL
+- **Rate Limiting** for API protection
+- **CORS** configuration for frontend integration
+- **Environment-based** configuration
+
+## 📁 Project Structure
+
+```
+pageant-playoffs-backend/
+├── index.js              # Main server file
+├── .env.example          # Environment variables template
+├── package.json          # Dependencies and scripts
+├── schema.sql            # Database schema
+├── README.md             # This file
+└── /routes/              # API route handlers
 ```
 
-### 2. Configure Environment
-The `.env` file is already configured with:
-- Supabase credentials
-- Stripe API keys
-- Frontend URL
-- Port configuration
+## 🛠️ Setup Instructions
 
-### 3. Start Server
-```bash
-npm start
+### Prerequisites
+- Node.js v18+
+- npm or yarn
+- Supabase account
+- Stripe account
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone [repository-url]
+   cd pageant-playoffs-backend
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment variables**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your actual credentials
+   ```
+
+4. **Start the server**
+   ```bash
+   npm start
+   # or for development
+   npm run dev
+   ```
+
+## 🔧 Environment Variables
+
+Create a `.env` file based on `.env.example`:
+
+```env
+# Supabase Configuration
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_SERVICE_KEY=your_supabase_service_role_key
+SUPABASE_ANON_KEY=your_supabase_anon_key
+
+# Stripe Configuration
+STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=whsec_your_stripe_webhook_secret
+
+# Server Configuration
+PORT=3000
+NODE_ENV=development
+FRONTEND_URL=http://localhost:5500
+
+# Security
+CRON_SECRET=generate_a_secure_random_string_here
+LOG_LEVEL=info
 ```
 
-The server will start on **http://localhost:3000**
-
-## API Endpoints
+## 🔄 API Endpoints
 
 ### Authentication
 - `POST /api/auth/register` - Register new user
 - `POST /api/auth/login` - Login user
 - `POST /api/auth/facebook` - Facebook login
-- `GET /api/auth/me` - Get current user (requires auth)
+- `GET /api/auth/me` - Get current user
+- `POST /api/auth/logout` - Logout user
 
 ### Contests
-- `GET /api/contests` - Get all active contests
-- `GET /api/contests/:id` - Get single contest
+- `GET /api/contests` - Get active contests
+- `GET /api/contests/:id` - Get specific contest
 - `GET /api/contests/:id/contestants` - Get contest contestants
 
 ### Voting
-- `GET /api/votes/vote-packs` - Get available vote packs
-- `POST /api/votes/free` - Cast free vote (requires auth)
+- `POST /api/votes/free` - Cast free vote
+- `POST /api/votes/paid` - Cast paid votes
+- `GET /api/votes/cooldown` - Get vote cooldown status
 
 ### Payments
-- `POST /api/payments/create-intent` - Create payment intent (requires auth)
+- `POST /api/payments/create-intent` - Create Stripe payment intent
+- `POST /api/payments/confirm` - Confirm payment
+- `GET /api/payments/history` - Get payment history
 
-### Admin (requires admin auth)
-- `GET /api/admin/stats` - Get platform statistics
+### Admin
+- `GET /api/admin/stats` - Get admin statistics
 - `GET /api/admin/users` - Get all users
 - `GET /api/admin/contests` - Get all contests
-- `GET /api/admin/contestants` - Get all contestants
-- `POST /api/admin/contests` - Create new contest
-- `POST /api/admin/contestants` - Bulk add contestants
 
-### Health
-- `GET /api/health` - Health check
-- `GET /api/test-env` - Test environment variables
+## 🔒 Security Features
 
-## Testing
+- Rate limiting to prevent abuse
+- CORS configuration for controlled access
+- Input validation with Joi
+- XSS protection
+- Helmet.js for HTTP headers security
+- Environment-based configuration
 
-### Test Health Check
+## 📈 Logging
+
+Uses Winston for logging with different levels:
+- error
+- warn
+- info
+- http
+- verbose
+- debug
+- silly
+
+## 🧪 Testing
+
+Run tests with:
 ```bash
-curl http://localhost:3000/api/health
+npm test
 ```
 
-### Test Registration
-```bash
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d "{\"email\":\"test@example.com\",\"name\":\"Test User\",\"password\":\"Test@123\"}"
+## 🚀 Deployment
+
+### Production Environment Variables
+```env
+NODE_ENV=production
+LOG_LEVEL=info
+PORT=8080
 ```
 
-### Test Login
-```bash
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d "{\"email\":\"test@example.com\",\"password\":\"Test@123\"}"
-```
+### Deployment Platforms
+- Heroku
+- AWS Elastic Beanstalk
+- DigitalOcean App Platform
+- Render
+- Vercel (Backend API)
 
-## Environment Variables
+## 📞 Support
 
-Required variables in `.env`:
-- `SUPABASE_URL` - Supabase project URL
-- `SUPABASE_ANON_KEY` - Supabase anonymous key
-- `SUPABASE_SERVICE_KEY` - Supabase service role key
-- `STRIPE_SECRET_KEY` - Stripe secret key
-- `STRIPE_WEBHOOK_SECRET` - Stripe webhook secret
-- `FRONTEND_URL` - Frontend URL (default: http://127.0.0.1:5500)
-- `PORT` - Server port (default: 3000)
-- `NODE_ENV` - Environment (development/production)
+For issues with the backend:
+1. Check server logs
+2. Verify environment variables
+3. Ensure Supabase and Stripe credentials are correct
+4. Test API endpoints with Postman or curl
 
-## Troubleshooting
+## 📄 License
 
-### Port already in use
-If port 3000 is already in use, change the `PORT` in `.env` file.
-
-### Supabase connection errors
-Verify your Supabase credentials in `.env` are correct.
-
-### CORS errors
-The backend is configured to accept requests from:
-- http://localhost:5500
-- http://127.0.0.1:5500
-- http://localhost:5501
-- http://127.0.0.1:5501
-
-If you're using a different port, update the CORS configuration in `index.js`.
+This project is licensed under the MIT License.

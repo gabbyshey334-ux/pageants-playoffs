@@ -149,6 +149,9 @@ LOG_LEVEL=info
 - **Facebook Integration Guide**: Complete implementation details
 - **Final Verification Checklist**: All features verified
 - **Project Completion Summary**: Comprehensive overview
+- **Setup Guide**: Complete setup instructions
+- **Backend README**: Backend-specific documentation
+- **Frontend README**: Frontend-specific documentation
 
 ## 📞 Support
 

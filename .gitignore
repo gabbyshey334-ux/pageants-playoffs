@@ -5,6 +5,7 @@ node_modules/
 .env
 .env.local
 .env.production
+.env.example
 
 # Logs
 npm-debug.log*
@@ -36,12 +37,6 @@ typings/
 # Optional REPL history
 .node_repl_history
 
-# MacOS
-.DS_Store
-
-# Windows
-Thumbs.db
-
 # IDE
 .vscode/
 .idea/
@@ -63,9 +58,4 @@ build/
 
 # OS generated files
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db

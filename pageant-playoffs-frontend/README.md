@@ -1,62 +1,42 @@
 # PageantPlayoffs Frontend
 
-A modern, vibrant voting contest platform frontend for PageantPlayoffs - a multi-tier pageant competition system (City → State → National).
+The frontend for the PageantPlayoffs platform, built with vanilla HTML, CSS, and JavaScript.
 
 ## 🚀 Features
 
-- **Modern Design**: Clean, energetic interface with purple and gold branding
-- **Real-time Updates**: Live leaderboard updates every 5 seconds
-- **Mobile Responsive**: Optimized for all screen sizes
-- **Authentication**: Facebook OAuth + Email/Password login
-- **Payment Integration**: Stripe-powered vote pack purchases
-- **Admin Dashboard**: Complete management interface
-- **Social Sharing**: Built-in sharing for Facebook, Instagram, TikTok
-
-## 🛠️ Tech Stack
-
-- **Frontend**: Vanilla HTML, CSS, JavaScript
-- **Styling**: CSS Grid, Flexbox, CSS Variables
-- **Animations**: CSS transitions and keyframes
-- **Payment**: Stripe.js
-- **Icons**: SVG icons and emoji
-- **Charts**: Chart.js (admin dashboard)
+- **Modern Design** with purple and gold branding
+- **Responsive Layout** for all device sizes
+- **Real-time Updates** with live leaderboards
+- **Facebook Integration** for login and sharing
+- **Payment Integration** with Stripe
+- **Authentication System** with protected routes
+- **Social Sharing** for Facebook, Instagram, TikTok
 
 ## 📁 Project Structure
 
 ```
-/pageant-playoffs-frontend/
+pageant-playoffs-frontend/
 ├── index.html              # Homepage
-├── contest.html            # Leaderboard page
-├── contestant.html         # Profile page
 ├── login.html              # Login page
 ├── register.html           # Registration page
+├── contest.html            # Contest leaderboard
+├── contestant.html         # Contestant profile
+├── premium-vote-packs.html # Premium vote packs
+├── premium-leaderboard.html # Premium leaderboard
 ├── admin.html              # Admin dashboard
-├── css/
-│   ├── main.css           # Global styles
-│   ├── components.css     # Reusable components
-│   ├── responsive.css     # Media queries
-│   └── admin.css          # Admin styles
-├── js/
-│   ├── utils.js           # Utility functions
-│   ├── api.js             # API integration
-│   ├── auth.js            # Authentication
-│   ├── voting.js          # Voting & payments
-│   ├── leaderboard.js     # Leaderboard functionality
-│   ├── contestant.js      # Profile functionality
-│   └── admin.js           # Admin dashboard
-└── assets/
-    ├── logo.svg           # Brand logo
-    └── icons/             # UI icons
+├── /assets/                # Images, icons, and other assets
+├── /css/                   # Stylesheets
+├── /js/                    # JavaScript files
+├── README.md               # This file
+└── server.js               # Development server
 ```
 
-## 🚀 Getting Started
+## 🛠️ Setup Instructions
 
 ### Prerequisites
-
 - Modern web browser
-- Local web server (for development)
-- Stripe account (for payments)
-- Facebook Developer account (for OAuth)
+- Local web server for development
+- Node.js (for development server)
 
 ### Installation
 
@@ -66,38 +46,20 @@ A modern, vibrant voting contest platform frontend for PageantPlayoffs - a multi
    cd pageant-playoffs-frontend
    ```
 
-2. **Set up environment variables**
-   Create a `.env` file or update the following in `js/voting.js`:
-   ```javascript
-   const STRIPE_PUBLISHABLE_KEY = 'your_stripe_publishable_key';
-   ```
-
-3. **Update API endpoints**
-   Update the base URL in `js/api.js`:
-   ```javascript
-   const API_BASE_URL = 'https://your-backend-api.com';
-   ```
-
-4. **Set up Facebook OAuth**
-   Update the Facebook App ID in `js/auth.js`:
-   ```javascript
-   appId: 'your-facebook-app-id'
-   ```
-
-5. **Start development server**
+2. **Start development server**
    ```bash
-   # Using Python
-   python -m http.server 8000
-   
    # Using Node.js
    npx serve .
    
-   # Using PHP
-   php -S localhost:8000
+   # Or using Python
+   python -m http.server 8000
+   
+   # Or using the provided batch file
+   start-frontend.bat
    ```
 
-6. **Access the application**
-   Open `http://localhost:8000` in your browser
+3. **Access the application**
+   Open `http://localhost:3000` in your browser
 
 ## 🎨 Design System
 
@@ -121,7 +83,7 @@ A modern, vibrant voting contest platform frontend for PageantPlayoffs - a multi
 
 The frontend integrates with the backend API at:
 ```
-Base URL: https://2fe3d087-ab3c-4da5-911c-c7d8a112a4c3-00-95ej998s15rr.kirk.replit.dev
+Base URL: http://localhost:3000
 ```
 
 ### Key Endpoints
@@ -132,95 +94,120 @@ Base URL: https://2fe3d087-ab3c-4da5-911c-c7d8a112a4c3-00-95ej998s15rr.kirk.repl
 - `POST /api/auth/login` - User login
 - `GET /api/admin/stats` - Admin statistics
 
+## 🎯 Key Pages
+
+### Homepage (`index.html`)
+- Hero section with CTAs
+- Featured contests
+- How it works section
+- Testimonials
+- FAQ
+
+### Authentication Pages
+- **Login** (`login.html`) - Email and Facebook login
+- **Register** (`register.html`) - Email and Facebook registration
+
+### Contest Pages
+- **Leaderboard** (`contest.html`) - Live contestant rankings
+- **Contestant Profile** (`contestant.html`) - Detailed contestant information
+
+### Premium Features
+- **Vote Packs** (`premium-vote-packs.html`) - Purchase vote packages
+- **Premium Leaderboard** (`premium-leaderboard.html`) - Enhanced leaderboard
+
+### Admin Dashboard
+- **Admin** (`admin.html`) - Contest and user management
+
 ## 📱 Responsive Design
 
-- **Mobile-first** approach
-- **Flexible grids** using CSS Grid and Flexbox
-- **Touch-friendly** buttons and interactions
-- **Optimized images** for different screen sizes
+All pages are fully responsive:
+- Mobile-first approach
+- Flexible grid layouts
+- Media queries for different breakpoints
+- Touch-friendly interactions
 
-## 🎯 Vote Packs
+## 🔒 Authentication
 
-| Pack Name | Votes | Price | Best Value |
-|-----------|--------|-------|------------|
-| Starter | 150 | $3.99 | |
-| Value | 400 | $7.99 | |
-| Popular | 1,000 | $12.99 | ⭐ |
-| Power | 2,000 | $24.99 | |
-| Elite | 5,000 | $49.99 | |
-| Champion | 10,000 | $89.99 | |
-| Legend | 25,000 | $199.99 | |
-| Ultimate | 50,000 | $349.99 | 💎 |
+### Login Options
+1. **Email/Password** - Traditional authentication
+2. **Facebook OAuth** - One-click social login
 
-## 🚀 Deployment
+### Protected Routes
+- Contest pages
+- Voting functionality
+- Premium features
+- Admin dashboard
 
-### Netlify
-1. Connect your GitHub repository
-3. Set publish directory: `.`
-4. Add environment variables in Netlify dashboard
+## 💰 Payment Integration
 
-### Vercel
-1. Import from GitHub
-2. Set framework preset to "Other"
-3. Add environment variables
+### Stripe Integration
+- Secure payment processing
+- Multiple vote pack options
+- Payment history tracking
 
-### GitHub Pages
-1. Push to `gh-pages` branch
-2. Enable GitHub Pages in repository settings
-3. Update base URLs for assets
+### Vote Packs
+- $5 - 50 votes
+- $10 - 120 votes
+- $25 - 350 votes
+- $50 - 800 votes
+- $100 - 2000 votes
 
-## 🔒 Security
+## 🌐 Social Features
 
-- **HTTPS only** for production
-- **Input validation** on all forms
-- **CSRF protection** via tokens
-- **Rate limiting** on API endpoints
-- **Content Security Policy** headers
+### Facebook Integration
+- **Login** - Priority authentication method
+- **Share** - One-click contestant sharing
+- **Open Graph** - Rich link previews
+
+### Other Social Platforms
+- Instagram sharing
+- TikTok sharing
+
+## 🛠️ Development
+
+### Scripts
+- `js/api.js` - API integration
+- `js/auth.js` - Authentication functionality
+- `js/utils.js` - Utility functions
+- `js/leaderboard.js` - Leaderboard functionality
+- `js/contestant.js` - Contestant profile functionality
+
+### Stylesheets
+- `css/reset.css` - CSS reset
+- `css/components.css` - Reusable components
+- `css/auth-new.css` - Authentication pages
+- `css/homepage-new.css` - Homepage styles
+- `css/leaderboard.css` - Leaderboard styles
+- `css/premium.css` - Premium vote packs
 
 ## 🧪 Testing
 
-### Manual Testing Checklist
-- [ ] Homepage loads correctly
-- [ ] Contest filtering works
-- [ ] Authentication flow
-- [ ] Voting functionality
-- [ ] Payment processing
-- [ ] Admin dashboard access
-- [ ] Mobile responsiveness
-- [ ] Social sharing
+Test pages included:
+- `test-login.html` - Login functionality
+- `test-register.html` - Registration functionality
+- `test-premium-leaderboard.html` - Premium leaderboard
 
-## 📈 Performance
+## 🚀 Deployment
 
-- **Lighthouse Score**: 90+ target
-- **Page Load**: <3 seconds on 3G
-- **Time to Interactive**: <5 seconds
-- **Image optimization**: WebP with fallbacks
-- **Code splitting**: Lazy loading for admin features
+### Static Hosting
+The frontend can be deployed to any static hosting service:
+- Netlify
+- Vercel
+- GitHub Pages
+- Firebase Hosting
+- AWS S3
 
-## 🤝 Contributing
+### Build Process
+No build process required - vanilla HTML, CSS, and JavaScript
 
-1. Fork the repository
-2. Create feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
+## 📞 Support
+
+For issues with the frontend:
+1. Check browser console for errors
+2. Verify API endpoint connectivity
+3. Ensure all assets are loading correctly
+4. Test on different browsers and devices
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-For support, email support@pageantplayoffs.com or join our Discord server.
-
-## 🔄 Updates
-
-The application includes:
-- **Auto-refresh** for live leaderboards
-- **Real-time notifications** for vote confirmations
-- **Progressive Web App** capabilities
-- **Offline support** for cached data
-
----
-
-Built with ❤️ by the PageantPlayoffs team
+This project is licensed under the MIT License.
