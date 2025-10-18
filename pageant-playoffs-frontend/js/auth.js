@@ -71,9 +71,8 @@ async function handleLogin(event) {
         return;
     }
     
-    const passwordValidation = utils.validatePassword(password);
-    if (!passwordValidation.isValid) {
-        showFieldError('password', passwordValidation.errors[0]);
+    if (!utils.validatePassword(password)) {
+        showFieldError('password', 'Password must be at least 6 characters');
         return;
     }
     
@@ -81,8 +80,6 @@ async function handleLogin(event) {
         showLoading(true);
         
         const result = await api.auth.login({ email, password });
-        
-        console.log('Login result:', result);
         
         if (result.token) {
             localStorage.setItem('token', result.token);
@@ -93,31 +90,14 @@ async function handleLogin(event) {
             }
             
             utils.showToast('Login successful!');
-            
-            // Redirect to contest page or homepage
-            const redirectUrl = authState.redirectUrl === '/' ? '/contest.html' : authState.redirectUrl;
-            console.log('Redirecting to:', redirectUrl);
-            
-            setTimeout(() => {
-                window.location.href = redirectUrl;
-            }, 1000);
+            window.location.href = authState.redirectUrl;
         } else {
             showFormError('Invalid email or password');
         }
         
     } catch (error) {
         console.error('Login error:', error);
-        
-        // Check if it's a network error
-        if (error.message && error.message.includes('Cannot connect to server')) {
-            showFormError('Cannot connect to server. Please ensure the backend is running on http://localhost:3000');
-        } else if (error.message && error.message.includes('Invalid')) {
-            showFormError('Invalid email or password. Please check your credentials.');
-        } else if (error.message && error.message.includes('not found')) {
-            showFormError('No account found with this email. Please register first.');
-        } else {
-            showFormError(error.message || 'Login failed. Please try again or register if you don\'t have an account.');
-        }
+        showFormError('Login failed. Please try again.');
     } finally {
         showLoading(false);
     }
@@ -150,36 +130,19 @@ async function handleRegister(event) {
             password: userData.password
         });
         
-        console.log('Registration result:', result);
-        
         if (result.token) {
             localStorage.setItem('token', result.token);
             localStorage.setItem('user', JSON.stringify(result.user));
             
             utils.showToast('Registration successful!');
-            
-            // Redirect to contest page or homepage
-            const redirectUrl = authState.redirectUrl === '/' ? '/contest.html' : authState.redirectUrl;
-            console.log('Redirecting to:', redirectUrl);
-            
-            setTimeout(() => {
-                window.location.href = redirectUrl;
-            }, 1000);
+            window.location.href = authState.redirectUrl;
         } else {
             showFormError(result.message || 'Registration failed');
         }
         
     } catch (error) {
         console.error('Registration error:', error);
-        
-        // Check if it's a network error
-        if (error.message && error.message.includes('Cannot connect to server')) {
-            showFormError('Cannot connect to server. Please ensure the backend is running on http://localhost:3000');
-        } else if (error.message && error.message.includes('already')) {
-            showFormError('An account with this email already exists. Please login instead.');
-        } else {
-            showFormError(error.message || 'Registration failed. Please try again.');
-        }
+        showFormError('Registration failed. Please try again.');
     } finally {
         showLoading(false);
     }
@@ -210,11 +173,9 @@ function validateRegistration(userData) {
         isValid = false;
     }
     
-    // Password - detailed validation
-    const passwordValidation = utils.validatePassword(userData.password);
-    if (!passwordValidation.isValid) {
-        // Show all password errors
-        showFieldError('password', passwordValidation.errors.join('. '));
+    // Password
+    if (!utils.validatePassword(userData.password)) {
+        showFieldError('password', 'Password must be at least 6 characters');
         isValid = false;
     }
     
@@ -281,7 +242,7 @@ async function registerWithFacebook() {
 function setupFacebookSDK() {
     window.fbAsyncInit = function() {
         window.FB.init({
-            appId: 'your-facebook-app-id', // Replace with actual app ID
+            appId: '123456789012345', // Replace with actual Facebook App ID
             cookie: true,
             xfbml: true,
             version: 'v18.0'

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detailed Test - PageantPlayoffs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Detailed Functionality Test</h1>
+    
+    <div class="test-section info">
+        <h2>Test Information</h2>
+        <p>This page will test various components of the PageantPlayoffs application.</p>
+    </div>
+    
+    <div class="test-section">
+        <h2>1. JavaScript Module Tests</h2>
+        <button onclick="testUtils()">Test Utils Module</button>
+        <button onclick="testApi()">Test API Module</button>
+        <button onclick="testAuth()">Test Auth Module</button>
+        <div id="module-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. API Connection Tests</h2>
+        <button onclick="testApiConnection()">Test API Connection</button>
+        <button onclick="testHealthEndpoint()">Test Health Endpoint</button>
+        <button onclick="testHomepageStats()">Test Homepage Stats</button>
+        <div id="api-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Navigation Tests</h2>
+        <button onclick="testNavigation()">Test Navigation Elements</button>
+        <div id="nav-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Environment Information</h2>
+        <button onclick="showEnvironmentInfo()">Show Environment Info</button>
+        <div id="env-info"></div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+        // Test Utils Module
+        function testUtils() {
+            const results = document.getElementById('module-results');
+            try {
+                const hasUtils = typeof utils !== 'undefined';
+                const hasFormatCurrency = hasUtils && typeof utils.formatCurrency === 'function';
+                const hasApiBaseUrl = hasUtils && typeof utils.API_BASE_URL === 'string';
+                
+                let message = '<h3>Utils Module Test Results:</h3>';
+                message += `<p>✅ Utils object exists: ${hasUtils}</p>`;
+                message += `<p>✅ formatCurrency function exists: ${hasFormatCurrency}</p>`;
+                message += `<p>✅ API_BASE_URL exists: ${hasApiBaseUrl} (${hasApiBaseUrl ? utils.API_BASE_URL : 'N/A'})</p>`;
+                
+                results.innerHTML = message;
+                results.className = 'test-section success';
+            } catch (error) {
+                results.innerHTML = `<h3>Utils Module Test Error:</h3><p>${error.message}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test API Module
+        function testApi() {
+            const results = document.getElementById('module-results');
+            try {
+                const hasApi = typeof api !== 'undefined';
+                const hasContestApi = hasApi && typeof api.contest !== 'undefined';
+                const hasAuthApi = hasApi && typeof api.auth !== 'undefined';
+                
+                let message = '<h3>API Module Test Results:</h3>';
+                message += `<p>✅ API object exists: ${hasApi}</p>`;
+                message += `<p>✅ Contest API exists: ${hasContestApi}</p>`;
+                message += `<p>✅ Auth API exists: ${hasAuthApi}</p>`;
+                
+                results.innerHTML = message;
+                results.className = 'test-section success';
+            } catch (error) {
+                results.innerHTML = `<h3>API Module Test Error:</h3><p>${error.message}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test Auth Module
+        function testAuth() {
+            const results = document.getElementById('module-results');
+            try {
+                const hasAuth = typeof auth !== 'undefined';
+                const hasLogin = hasAuth && typeof auth.login === 'function';
+                const hasRegister = hasAuth && typeof auth.register === 'function';
+                
+                let message = '<h3>Auth Module Test Results:</h3>';
+                message += `<p>✅ Auth object exists: ${hasAuth}</p>`;
+                message += `<p>✅ Login function exists: ${hasLogin}</p>`;
+                message += `<p>✅ Register function exists: ${hasRegister}</p>`;
+                
+                results.innerHTML = message;
+                results.className = 'test-section success';
+            } catch (error) {
+                results.innerHTML = `<h3>Auth Module Test Error:</h3><p>${error.message}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test API Connection
+        async function testApiConnection() {
+            const results = document.getElementById('api-results');
+            try {
+                results.innerHTML = '<p>Testing API connection...</p>';
+                results.className = 'test-section info';
+                
+                // Use the API base URL from utils
+                const baseUrl = utils ? utils.API_BASE_URL : 'http://localhost:3000';
+                const response = await fetch(`${baseUrl}/api/stats/homepage`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<h3>API Connection Test Results:</h3>
+                        <p>✅ API connection successful</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    results.className = 'test-section success';
+                } else {
+                    results.innerHTML = `<h3>API Connection Test Results:</h3>
+                        <p>❌ API returned error: ${response.status} ${response.statusText}</p>`;
+                    results.className = 'test-section error';
+                }
+            } catch (error) {
+                results.innerHTML = `<h3>API Connection Test Error:</h3>
+                    <p>❌ API connection failed: ${error.message}</p>
+                    <p>Type: ${error.constructor.name}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test Health Endpoint
+        async function testHealthEndpoint() {
+            const results = document.getElementById('api-results');
+            try {
+                results.innerHTML = '<p>Testing health endpoint...</p>';
+                results.className = 'test-section info';
+                
+                // Use the API base URL from utils
+                const baseUrl = utils ? utils.API_BASE_URL : 'http://localhost:3000';
+                const response = await fetch(`${baseUrl}/api/health`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<h3>Health Endpoint Test Results:</h3>
+                        <p>✅ Health endpoint accessible</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    results.className = 'test-section success';
+                } else {
+                    results.innerHTML = `<h3>Health Endpoint Test Results:</h3>
+                        <p>❌ Health endpoint returned error: ${response.status} ${response.statusText}</p>`;
+                    results.className = 'test-section error';
+                }
+            } catch (error) {
+                results.innerHTML = `<h3>Health Endpoint Test Error:</h3>
+                    <p>❌ Health endpoint test failed: ${error.message}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test Homepage Stats
+        async function testHomepageStats() {
+            const results = document.getElementById('api-results');
+            try {
+                results.innerHTML = '<p>Testing homepage stats endpoint...</p>';
+                results.className = 'test-section info';
+                
+                // Use the API base URL from utils
+                const baseUrl = utils ? utils.API_BASE_URL : 'http://localhost:3000';
+                const response = await fetch(`${baseUrl}/api/stats/homepage`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<h3>Homepage Stats Test Results:</h3>
+                        <p>✅ Homepage stats endpoint accessible</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    results.className = 'test-section success';
+                } else {
+                    results.innerHTML = `<h3>Homepage Stats Test Results:</h3>
+                        <p>❌ Homepage stats endpoint returned error: ${response.status} ${response.statusText}</p>`;
+                    results.className = 'test-section error';
+                }
+            } catch (error) {
+                results.innerHTML = `<h3>Homepage Stats Test Error:</h3>
+                    <p>❌ Homepage stats test failed: ${error.message}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test Navigation Elements
+        function testNavigation() {
+            const results = document.getElementById('nav-results');
+            try {
+                // Test if navigation elements exist in the current document
+                const allLinks = document.querySelectorAll('a[href]');
+                const navLinks = document.querySelectorAll('.nav-link-new, .nav-item, .nav-link');
+                
+                const totalLinks = allLinks.length;
+                const navSpecificLinks = navLinks.length;
+                
+                let message = '<h3>Navigation Test Results:</h3>';
+                message += `<p>✅ Total links found: ${totalLinks}</p>`;
+                message += `<p>✅ Navigation-specific links found: ${navSpecificLinks}</p>`;
+                
+                if (totalLinks > 0) {
+                    message += '<h4>First 5 links:</h4><ul>';
+                    for (let i = 0; i < Math.min(5, totalLinks); i++) {
+                        const link = allLinks[i];
+                        message += `<li>${link.textContent.trim()} → ${link.href}</li>`;
+                    }
+                    message += '</ul>';
+                }
+                
+                results.innerHTML = message;
+                results.className = 'test-section success';
+            } catch (error) {
+                results.innerHTML = `<h3>Navigation Test Error:</h3><p>${error.message}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Show Environment Information
+        function showEnvironmentInfo() {
+            const info = document.getElementById('env-info');
+            try {
+                let message = '<h3>Environment Information:</h3>';
+                message += `<p><strong>Current URL:</strong> ${window.location.href}</p>`;
+                message += `<p><strong>API Base URL:</strong> ${utils ? utils.API_BASE_URL : 'Not available'}</p>`;
+                message += `<p><strong>User Agent:</strong> ${navigator.userAgent}</p>`;
+                message += `<p><strong>Platform:</strong> ${navigator.platform}</p>`;
+                
+                // Check for CORS issues
+                message += '<h4>JavaScript Objects:</h4>';
+                message += `<p>utils: ${typeof utils !== 'undefined' ? '✅ Available' : '❌ Not available'}</p>`;
+                message += `<p>api: ${typeof api !== 'undefined' ? '✅ Available' : '❌ Not available'}</p>`;
+                message += `<p>auth: ${typeof auth !== 'undefined' ? '✅ Available' : '❌ Not available'}</p>`;
+                
+                info.innerHTML = message;
+                info.className = 'test-section info';
+            } catch (error) {
+                info.innerHTML = `<h3>Environment Info Error:</h3><p>${error.message}</p>`;
+                info.className = 'test-section error';
+            }
+        }
+    </script>
+</body>
+</html>

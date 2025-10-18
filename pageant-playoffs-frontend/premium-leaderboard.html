@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Leaderboard - PageantPlayoffs</title>
+    <meta name="description" content="Premium contest leaderboard with interactive features and stunning visuals">
+    <link rel="stylesheet" href="css/premium-leaderboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body class="premium-leaderboard-body">
+    <div class="premium-header">
+        <div class="header-glow"></div>
+        <div class="header-content">
+            <a href="index.html" class="logo-link">
+                <img src="assets/logo.svg" alt="PageantPlayoffs" class="header-logo">
+                <span class="logo-text">PageantPlayoffs</span>
+            </a>
+            <nav class="header-nav">
+                <a href="contest.html" class="nav-item">Contests</a>
+                <a href="premium-vote-packs.html" class="nav-item">Vote Packs</a>
+                <a href="login.html" class="nav-item">Sign In</a>
+                <button class="participate-header-btn">Join Now</button>
+            </nav>
+        </div>
+    </div>
+
+    <div class="premium-hero-banner">
+        <div class="hero-particles"></div>
+        <div class="hero-content">
+            <div class="contest-badge-premium" id="contest-stage">PREMIUM QUALIFICATION</div>
+            <h1 class="contest-premium-title" id="contest-name">👑 Halloween 🎃 Contest</h1>
+            <div class="contest-stats-premium">
+                <div class="stat-premium">
+                    <div class="stat-number" id="total-contestants">1,922</div>
+                    <div class="stat-label">Contestants</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-premium">
+                    <div class="stat-number" id="time-left">12 Days</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-premium prize-stat">
+                    <div class="stat-number prize-glow" id="prize-pool">$3,615</div>
+                    <div class="stat-label">Prize Pool</div>
+                </div>
+            </div>
+            <div class="premium-controls">
+                <div class="view-toggle">
+                    <button class="toggle-btn active" data-view="visual">Visual View</button>
+                    <button class="toggle-btn" data-view="list">List View</button>
+                </div>
+                <div class="search-container">
+                    <input type="text" id="search-contestant" placeholder="Search contestants...">
+                    <button class="search-btn">🔍</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="premium-container">
+        <div class="leaderboard-premium" id="leaderboard-container">
+            <canvas id="particles-canvas"></canvas>
+            <svg class="premium-path-svg" id="premium-path-svg"></svg>
+            <div class="contestants-premium" id="contestants-premium"></div>
+            <div class="decorations-premium" id="decorations-premium"></div>
+        </div>
+
+        <div class="leaderboard-list-view" id="list-view">
+            <div class="list-header">
+                <div class="list-col">Rank</div>
+                <div class="list-col">Contestant</div>
+                <div class="list-col">Votes</div>
+                <div class="list-col">Actions</div>
+            </div>
+            <div class="list-body" id="list-body">
+                <!-- List items will be populated by JS -->
+            </div>
+        </div>
+
+        <button class="premium-participate-btn" onclick="window.location.href='register.html'">
+            <span class="btn-glow"></span>
+            <span class="btn-text">🚀 JOIN PREMIUM CONTEST NOW</span>
+        </button>
+    </div>
+
+    <div class="premium-modal" id="vote-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Vote for <span id="modal-contestant-name"></span></h2>
+            <div class="modal-avatar-container">
+                <img id="modal-contestant-photo" src="" alt="">
+            </div>
+            <div class="current-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="modal-current-votes">0</div>
+                    <div class="stat-label">Current Votes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="modal-rank">-</div>
+                    <div class="stat-label">Current Rank</div>
+                </div>
+            </div>
+            <div class="vote-options">
+                <h3>Select Vote Pack</h3>
+                <div class="vote-packs-grid" id="vote-packs-container">
+                    <!-- Vote packs will be populated by JS -->
+                </div>
+                <div class="free-vote-option">
+                    <button class="vote-btn free-vote" id="free-vote-btn">
+                        <span class="vote-icon">🆓</span>
+                        <span class="vote-text">Free Vote<br>(1 every 10 mins)</span>
+                        <span class="cooldown-timer" id="cooldown-timer"></span>
+                    </button>
+                </div>
+            </div>
+            <button class="confirm-vote-btn" id="confirm-vote">Confirm Vote</button>
+        </div>
+    </div>
+
+    <button class="scroll-top-premium" id="scroll-top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M18 15l-6-6-6 6"/>
+        </svg>
+    </button>
+
+    <script src="js/api.js"></script>
+    <script src="js/premium-leaderboard.js"></script>
+</body>
+</html>

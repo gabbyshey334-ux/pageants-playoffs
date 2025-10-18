@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path-Style Leaderboard - PageantPlayoffs</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+
+        .contest-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .contest-stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .world-ranking {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Path Container */
+        .path-container {
+            position: relative;
+            min-height: 500px;
+            margin: 40px 0;
+        }
+
+        /* SVG Path */
+        .path-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Contestant Cards */
+        .contestant-card {
+            position: absolute;
+            width: 180px;
+            text-align: center;
+            z-index: 2;
+            transition: all 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .contestant-card:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            z-index: 10;
+        }
+
+        .profile-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            border: 4px solid;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-circle::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.2), rgba(255,255,255,0));
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .rank-1 .rank-badge { background: linear-gradient(135deg, #FFD700, #FFA500); color: #333; }
+        .rank-2 .rank-badge { background: linear-gradient(135deg, #C0C0C0, #A9A9A9); color: #333; }
+        .rank-3 .rank-badge { background: linear-gradient(135deg, #CD7F32, #A0522D); color: white; }
+        .rank-other .rank-badge { background: linear-gradient(135deg, #6a11cb, #2575fc); color: white; }
+
+        .contestant-info {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .contestant-name {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .contestant-votes {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 8px;
+            color: #6a11cb;
+            font-weight: 600;
+        }
+
+        .contestant-prize {
+            font-weight: 700;
+            color: #2575fc;
+            font-size: 1.2rem;
+        }
+
+        /* Participate Button */
+        .participate-section {
+            text-align: center;
+            margin: 50px 0 30px;
+        }
+
+        .participate-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .participate-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.6);
+        }
+
+        .participate-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .participate-btn::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20px;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(25deg);
+            transition: all 0.6s;
+        }
+
+        .participate-btn:hover::after {
+            left: 120%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .contest-title {
+                font-size: 2rem;
+            }
+            
+            .contest-stats {
+                gap: 15px;
+            }
+            
+            .stat-card {
+                padding: 10px 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.4rem;
+            }
+            
+            .contestant-card {
+                width: 140px;
+            }
+            
+            .profile-circle {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .participate-btn {
+                padding: 15px 30px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .contest-stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .contestant-card {
+                width: 120px;
+            }
+            
+            .profile-circle {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .contestant-name {
+                font-size: 0.9rem;
+            }
+            
+            .contestant-prize {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="contest-title">Talent Show 2025</h1>
+            <div class="contest-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-contestants">24</div>
+                    <div class="stat-label">Contestants</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="time-left">3 days</div>
+                    <div class="stat-label">Quarter Final</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="jackpot">$12,500</div>
+                    <div class="stat-label">Jackpot Prize</div>
+                </div>
+            </div>
+            <div class="world-ranking">
+                <i class="fas fa-globe-americas"></i> World Ranking #1 Contest
+            </div>
+        </header>
+
+        <div class="path-container">
+            <svg class="path-svg" id="leaderboard-path"></svg>
+            <div id="contestants-container"></div>
+        </div>
+
+        <div class="participate-section">
+            <button class="participate-btn">
+                <i class="fas fa-crown"></i> Participate Now
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Contestant data
+        const contestants = [
+            { id: 1, name: "Alex Morgan", votes: 12540, prize: 2500, image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 2, name: "Sophia Chen", votes: 11890, prize: 2000, image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 3, name: "James Wilson", votes: 10750, prize: 1500, image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 4, name: "Emma Rodriguez", votes: 9820, prize: 1200, image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 5, name: "Michael Kim", votes: 8950, prize: 1000, image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 6, name: "Olivia Parker", votes: 8230, prize: 800, image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 7, name: "Daniel Thompson", votes: 7650, prize: 700, image: "https://images.unsplash.com/photo-1504593811423-6dd665756598?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 8, name: "Isabella Garcia", votes: 7120, prize: 600, image: "https://images.unsplash.com/photo-1554151228-14d9def656e4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 9, name: "William Johnson", votes: 6780, prize: 500, image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" },
+            { id: 10, name: "Mia Williams", votes: 6420, prize: 450, image: "https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" }
+        ];
+
+        // DOM elements
+        const contestantsContainer = document.getElementById('contestants-container');
+        const leaderboardPath = document.getElementById('leaderboard-path');
+        const totalContestantsEl = document.getElementById('total-contestants');
+        const timeLeftEl = document.getElementById('time-left');
+        const jackpotEl = document.getElementById('jackpot');
+
+        // Initialize leaderboard
+        function initLeaderboard() {
+            // Update header stats
+            totalContestantsEl.textContent = contestants.length;
+            timeLeftEl.textContent = "3 days";
+            jackpotEl.textContent = "$12,500";
+            
+            // Render contestants
+            renderContestants();
+            
+            // Draw path
+            drawPath();
+        }
+
+        // Render contestant cards
+        function renderContestants() {
+            contestantsContainer.innerHTML = '';
+            
+            contestants.forEach((contestant, index) => {
+                const rank = index + 1;
+                const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+                
+                const card = document.createElement('div');
+                card.className = `contestant-card ${rankClass}`;
+                card.innerHTML = `
+                    <div class="profile-circle" style="background-image: url('${contestant.image}')">
+                        <div class="rank-badge">${rank}</div>
+                    </div>
+                    <div class="contestant-info">
+                        <div class="contestant-name">${contestant.name}</div>
+                        <div class="contestant-votes">
+                            <i class="fas fa-thumbs-up"></i>
+                            <span>${contestant.votes.toLocaleString()}</span>
+                        </div>
+                        <div class="contestant-prize">$${contestant.prize.toLocaleString()}</div>
+                    </div>
+                `;
+                
+                contestantsContainer.appendChild(card);
+                
+                // Position the card
+                positionContestantCard(card, rank);
+            });
+        }
+
+        // Position contestant card along the path
+        function positionContestantCard(card, rank) {
+            const container = document.querySelector('.path-container');
+            const containerWidth = container.offsetWidth;
+            const containerHeight = container.offsetHeight;
+            
+            // Calculate position along a curved path
+            const progress = (rank - 1) / (contestants.length - 1);
+            const x = progress * containerWidth;
+            
+            // Create a wave-like vertical position
+            const amplitude = containerHeight * 0.3;
+            const frequency = 2.5;
+            const y = containerHeight / 2 + amplitude * Math.sin(progress * Math.PI * frequency);
+            
+            card.style.left = `${x}px`;
+            card.style.top = `${y}px`;
+            
+            // Set border color based on rank
+            const profileCircle = card.querySelector('.profile-circle');
+            if (rank === 1) {
+                profileCircle.style.borderColor = '#FFD700';
+            } else if (rank === 2) {
+                profileCircle.style.borderColor = '#C0C0C0';
+            } else if (rank === 3) {
+                profileCircle.style.borderColor = '#CD7F32';
+            } else {
+                profileCircle.style.borderColor = '#6a11cb';
+            }
+        }
+
+        // Draw the path connecting contestants
+        function drawPath() {
+            // Clear previous path
+            leaderboardPath.innerHTML = '';
+            
+            const container = document.querySelector('.path-container');
+            const width = container.offsetWidth;
+            const height = container.offsetHeight;
+            
+            // Create path points
+            const points = [];
+            contestants.forEach((_, index) => {
+                const rank = index + 1;
+                const progress = (rank - 1) / (contestants.length - 1);
+                const x = progress * width;
+                
+                // Create a wave-like vertical position
+                const amplitude = height * 0.3;
+                const frequency = 2.5;
+                const y = height / 2 + amplitude * Math.sin(progress * Math.PI * frequency);
+                
+                points.push({ x, y });
+            });
+            
+            // Draw SVG path
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            let d = `M ${points[0].x} ${points[0].y}`;
+            
+            // Create smooth curve through points
+            for (let i = 1; i < points.length; i++) {
+                const prev = points[i - 1];
+                const curr = points[i];
+                const cpX = (prev.x + curr.x) / 2;
+                const cpY = (prev.y + curr.y) / 2;
+                d += ` Q ${cpX} ${cpY} ${curr.x} ${curr.y}`;
+            }
+            
+            path.setAttribute('d', d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', 'url(#pathGradient)');
+            path.setAttribute('stroke-width', '8');
+            path.setAttribute('stroke-linecap', 'round');
+            
+            // Create gradient for path
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+            gradient.setAttribute('id', 'pathGradient');
+            gradient.setAttribute('x1', '0%');
+            gradient.setAttribute('y1', '0%');
+            gradient.setAttribute('x2', '100%');
+            gradient.setAttribute('y2', '0%');
+            
+            const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop1.setAttribute('offset', '0%');
+            stop1.setAttribute('style', 'stop-color:#6a11cb;stop-opacity:1');
+            
+            const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop2.setAttribute('offset', '100%');
+            stop2.setAttribute('style', 'stop-color:#2575fc;stop-opacity:1');
+            
+            gradient.appendChild(stop1);
+            gradient.appendChild(stop2);
+            defs.appendChild(gradient);
+            
+            leaderboardPath.appendChild(defs);
+            leaderboardPath.appendChild(path);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            renderContestants();
+            drawPath();
+        });
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initLeaderboard);
+
+        // Add hover effect to participate button
+        document.querySelector('.participate-btn').addEventListener('mouseenter', function() {
+            this.style.background = 'linear-gradient(135deg, #ff8e53, #ff6b6b)';
+        });
+
+        document.querySelector('.participate-btn').addEventListener('mouseleave', function() {
+            this.style.background = 'linear-gradient(135deg, #ff6b6b, #ff8e53)';
+        });
+    </script>
+</body>
+</html>

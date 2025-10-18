@@ -9,6 +9,7 @@ const Joi = require('joi');
 const multer = require('multer');
 const sharp = require('sharp');
 const winston = require('winston');
+// const xss = require('xss-clean'); // Add XSS protection
 
 // Security check
 if (!process.env.SUPABASE_URL || !process.env.STRIPE_SECRET_KEY) {
@@ -41,23 +42,29 @@ app.use(helmet({
   contentSecurityPolicy: false,
   crossOriginEmbedderPolicy: false 
 }));
+
+// Fix CORS configuration - Remove duplicate and keep only one
 app.use(cors({
   origin: [
     process.env.FRONTEND_URL || 'http://localhost:5500',
     'http://127.0.0.1:5500',
-    'http://localhost:5501',
-    'http://127.0.0.1:5501',
-    'http://localhost:3000', // Allow localhost:3000 for testing
+    'http://localhost:3000',
     'http://127.0.0.1:3000',
-    'null' // Allow file:// protocol (development only)
+    'http://localhost:8080',
+    'http://127.0.0.1:8080',
+    'http://localhost:60206',
+    'http://127.0.0.1:60206'
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
-// Handle preflight OPTIONS requests
-app.options('*', cors());
+// Handle preflight OPTIONS requests - Fix the path issue
+app.options(/.*/, cors());
+
+// Add XSS protection middleware
+// app.use(xss());
 
 // Raw body for Stripe webhook BEFORE express.json()
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }));
@@ -75,8 +82,22 @@ const baseLimiter = rateLimit({
 const userLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 100,
-  keyGenerator: req => req.user?.id || req.ip,
+  // Fix the keyGenerator to comply with IPv6 requirements
+  keyGenerator: (req) => {
+    if (req.user?.id) {
+      return req.user.id;
+    }
+    // Use the built-in IP key generator for IPv6 compliance
+    return rateLimit.defaultOptions.keyGenerator(req);
+  },
   message: { error: 'Too many requests from user' }
+});
+
+// Add rate limiting for photo uploads
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Limit each IP to 10 uploads per windowMs
+  message: { error: 'Too many upload requests, please try again later' }
 });
 
 app.use('/api/', baseLimiter);
@@ -118,6 +139,7 @@ const contestSchema = Joi.object({
   start_date: Joi.date().iso().required(),
   end_date: Joi.date().iso().greater(Joi.ref('start_date')).required(),
   voting_war_start: Joi.date().iso().optional().allow(null),
+  voting_war_duration: Joi.number().integer().min(0).max(24).default(0),
   prize_percentage: Joi.number().min(0).max(1).default(0.15)
 });
 
@@ -128,18 +150,6 @@ const contestantSchema = Joi.object({
   contest_id: Joi.string().uuid().required(),
   stripe_connect_id: Joi.string().optional().allow(null)
 });
-
-// Vote packs
-const votePacks = [
-  { id: '1', name: 'Starter Pack', vote_count: 150, price: 3.99, is_popular: false, is_best_value: false },
-  { id: '2', name: 'Value Pack', vote_count: 400, price: 7.99, is_popular: false, is_best_value: false },
-  { id: '3', name: 'Popular Pack', vote_count: 1000, price: 12.99, is_popular: true, is_best_value: false },
-  { id: '4', name: 'Power Pack', vote_count: 2000, price: 24.99, is_popular: false, is_best_value: false },
-  { id: '5', name: 'Mega Pack', vote_count: 5000, price: 54.99, is_popular: false, is_best_value: false },
-  { id: '6', name: 'Ultra Pack', vote_count: 10000, price: 99.99, is_popular: false, is_best_value: false },
-  { id: '7', name: 'Premium Pack', vote_count: 25000, price: 199.99, is_popular: false, is_best_value: false },
-  { id: '8', name: 'Champion Pack', vote_count: 50000, price: 349.99, is_popular: false, is_best_value: true }
-];
 
 // Auth middleware
 async function auth(req, res, next) {
@@ -158,7 +168,7 @@ async function auth(req, res, next) {
     next();
   } catch (e) {
     logger.error('Auth error', e);
-    res.status(401).json({ error: 'Invalid token' });
+    res.status(401).json({ error: 'Invalid token', details: e.message });
   }
 }
 
@@ -189,7 +199,7 @@ app.get('/api/test-env', (req, res) => {
   });
 });
 
-// PUBLIC - Homepage stats (no auth required)
+// PUBLIC - Homepage stats (no auth required) with National prize pool visibility
 app.get('/api/stats/homepage', async (req, res) => {
   try {
     const [
@@ -208,6 +218,8 @@ app.get('/api/stats/homepage', async (req, res) => {
     
     // Calculate total prize pool
     let totalPrizePool = 0;
+    let nationalPrizePool = 0;
+    
     if (paymentsData) {
       for (const payment of paymentsData) {
         const { data: contestant } = await supabaseAdmin
@@ -219,12 +231,18 @@ app.get('/api/stats/homepage', async (req, res) => {
         if (contestant) {
           const { data: contestInfo } = await supabaseAdmin
             .from('contests')
-            .select('prize_percentage')
+            .select('prize_percentage, level')
             .eq('id', contestant.contest_id)
             .single();
 
           if (contestInfo) {
-            totalPrizePool += parseFloat(payment.amount) * contestInfo.prize_percentage;
+            const prizeAmount = parseFloat(payment.amount) * contestInfo.prize_percentage;
+            totalPrizePool += prizeAmount;
+            
+            // Track National prize pool separately
+            if (contestInfo.level === 'national') {
+              nationalPrizePool += prizeAmount;
+            }
           }
         }
       }
@@ -234,12 +252,13 @@ app.get('/api/stats/homepage', async (req, res) => {
       totalContestants: (contestantsData || []).length,
       activeContests: (contestsData || []).length,
       totalPrizePool: Math.round(totalPrizePool),
+      nationalPrizePool: Math.round(nationalPrizePool), // Added National prize pool
       votesToday: totalVotes,
       lastUpdated: new Date().toISOString()
     });
   } catch (e) {
     logger.error('Get homepage stats error', e);
-    res.status(500).json({ error: 'Failed to fetch statistics' });
+    res.status(500).json({ error: 'Failed to fetch statistics', details: e.message });
   }
 });
 
@@ -256,7 +275,7 @@ app.get('/api/auth/me', auth, async (req, res) => {
     });
   } catch (e) {
     logger.error('Get current user error', e);
-    res.status(500).json({ error: 'Failed to get user data' });
+    res.status(500).json({ error: 'Failed to get user data', details: e.message });
   }
 });
 
@@ -268,7 +287,7 @@ app.post('/api/auth/logout', auth, async (req, res) => {
     res.json({ success: true, message: 'Logged out successfully' });
   } catch (e) {
     logger.error('Logout error', e);
-    res.status(500).json({ error: 'Logout failed' });
+    res.status(500).json({ error: 'Logout failed', details: e.message });
   }
 });
 
@@ -286,11 +305,11 @@ app.post('/api/auth/register', validator(registerSchema), async (req, res) => {
     });
 
     if (error) {
-      return res.status(400).json({ error: error.message });
+      return res.status(400).json({ error: 'Registration failed', details: error.message });
     }
 
     if (!data.user) {
-      return res.status(400).json({ error: 'Registration failed' });
+      return res.status(400).json({ error: 'Registration failed', details: 'No user data returned' });
     }
 
     await supabaseAdmin.from('users').insert({ 
@@ -305,7 +324,7 @@ app.post('/api/auth/register', validator(registerSchema), async (req, res) => {
     });
   } catch (e) {
     logger.error('Register error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error during registration', details: e.message });
   }
 });
 
@@ -320,7 +339,7 @@ app.post('/api/auth/login', validator(loginSchema), async (req, res) => {
     });
 
     if (error) {
-      return res.status(401).json({ error: error.message });
+      return res.status(401).json({ error: 'Login failed', details: error.message });
     }
 
     const { data: user } = await supabaseAdmin
@@ -335,11 +354,11 @@ app.post('/api/auth/login', validator(loginSchema), async (req, res) => {
     });
   } catch (e) {
     logger.error('Login error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error during login', details: e.message });
   }
 });
 
-// AUTH - Facebook Login
+// AUTH - Facebook Login - Fixed implementation
 app.post('/api/auth/facebook', async (req, res) => {
   try {
     const { access_token } = req.body;
@@ -348,31 +367,38 @@ app.post('/api/auth/facebook', async (req, res) => {
       return res.status(400).json({ error: 'Access token required' });
     }
 
-    const { data, error } = await supabase.auth.getUser(access_token);
-
-    if (error || !data.user) {
+    // Verify token with Facebook Graph API first
+    const fbResponse = await fetch(`https://graph.facebook.com/me?access_token=${access_token}&fields=id,name,email`);
+    
+    if (!fbResponse.ok) {
       return res.status(401).json({ error: 'Invalid Facebook token' });
     }
 
-    let { data: user } = await supabaseAdmin
+    const fbData = await fbResponse.json();
+
+    // Check if user exists in Supabase
+    let { data: user, error: selectError } = await supabaseAdmin
       .from('users')
       .select('*')
-      .eq('id', data.user.id)
+      .eq('facebook_id', fbData.id)
       .single();
 
     if (!user) {
-      await supabaseAdmin.from('users').insert({
-        id: data.user.id,
-        email: data.user.email,
-        name: data.user.user_metadata?.name || data.user.email,
-        facebook_id: data.user.user_metadata?.provider_id
-      });
-
-      const { data: newUser } = await supabaseAdmin
+      // Create new user
+      const { data: newUser, error: insertError } = await supabaseAdmin
         .from('users')
-        .select('*')
-        .eq('id', data.user.id)
+        .insert({
+          id: fbData.id, // Use Facebook ID as user ID
+          email: fbData.email || `${fbData.id}@facebook.com`,
+          name: fbData.name,
+          facebook_id: fbData.id
+        })
+        .select()
         .single();
+
+      if (insertError) {
+        return res.status(500).json({ error: 'Failed to create user', details: insertError.message });
+      }
 
       user = newUser;
     }
@@ -383,7 +409,7 @@ app.post('/api/auth/facebook', async (req, res) => {
     });
   } catch (e) {
     logger.error('Facebook login error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error during Facebook login', details: e.message });
   }
 });
 
@@ -406,7 +432,7 @@ app.get('/api/auth/me', auth, async (req, res) => {
     });
   } catch (e) {
     logger.error('Get me error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching user data', details: e.message });
   }
 });
 
@@ -415,18 +441,36 @@ app.get('/api/contests', async (req, res) => {
   try {
     const { data, error } = await supabaseAdmin
       .from('contests')
-      .select('id, title, level, state, start_date, end_date, is_active, prize_pool, voting_war_start')
+      .select('id, title, level, state, start_date, end_date, is_active, prize_pool, voting_war_start, voting_war_duration')
       .eq('is_active', true)
       .order('start_date', { ascending: true });
 
     if (error) {
-      return res.status(500).json({ error: 'Fetch failed' });
+      return res.status(500).json({ error: 'Failed to fetch contests', details: error.message });
     }
 
-    res.json({ contests: data || [] });
+    // Add voting war timer calculation
+    const contestsWithTimer = data.map(contest => {
+      if (contest.voting_war_start) {
+        const now = new Date();
+        const votingWarStart = new Date(contest.voting_war_start);
+        const votingWarEnd = new Date(votingWarStart.getTime() + (contest.voting_war_duration || 3) * 60 * 60 * 1000);
+        
+        if (now >= votingWarStart && now <= votingWarEnd) {
+          const remainingMs = votingWarEnd.getTime() - now.getTime();
+          return {
+            ...contest,
+            voting_war_remaining: remainingMs
+          };
+        }
+      }
+      return contest;
+    });
+
+    res.json({ contests: contestsWithTimer || [] });
   } catch (e) {
     logger.error('Get contests error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching contests', details: e.message });
   }
 });
 
@@ -443,10 +487,23 @@ app.get('/api/contests/:id', async (req, res) => {
       return res.status(404).json({ error: 'Contest not found' });
     }
 
-    res.json({ contest: data });
+    // Add voting war timer calculation
+    let contestWithTimer = { ...data };
+    if (data.voting_war_start) {
+      const now = new Date();
+      const votingWarStart = new Date(data.voting_war_start);
+      const votingWarEnd = new Date(votingWarStart.getTime() + (data.voting_war_duration || 3) * 60 * 60 * 1000);
+      
+      if (now >= votingWarStart && now <= votingWarEnd) {
+        const remainingMs = votingWarEnd.getTime() - now.getTime();
+        contestWithTimer.voting_war_remaining = remainingMs;
+      }
+    }
+
+    res.json({ contest: contestWithTimer });
   } catch (e) {
     logger.error('Get contest error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching contest', details: e.message });
   }
 });
 
@@ -460,23 +517,33 @@ app.get('/api/contests/:id/contestants', async (req, res) => {
       .order('current_rank', { ascending: true });
 
     if (error) {
-      return res.status(500).json({ error: 'Fetch failed' });
+      return res.status(500).json({ error: 'Failed to fetch contestants', details: error.message });
     }
 
     res.json({ contestants: data || [] });
   } catch (e) {
     logger.error('Get contestants error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching contestants', details: e.message });
   }
 });
 
-// VOTES - Get vote packs
+// VOTES - Get vote packs from database
 app.get('/api/votes/vote-packs', async (req, res) => {
   try {
-    res.json({ votePacks });
+    const { data, error } = await supabaseAdmin
+      .from('vote_packs')
+      .select('*')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      return res.status(500).json({ error: 'Failed to fetch vote packs', details: error.message });
+    }
+
+    res.json({ votePacks: data || [] });
   } catch (e) {
     logger.error('Get vote packs error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching vote packs', details: e.message });
   }
 });
 
@@ -494,7 +561,7 @@ app.post('/api/votes/free', auth, userLimiter, validator(voteFreeSchema), async 
 
     if (error) {
       logger.error('Free vote RPC error', error);
-      return res.status(500).json({ error: 'Vote failed' });
+      return res.status(500).json({ error: 'Vote failed', details: error.message });
     }
 
     if (!data || (Array.isArray(data) && data.length === 0) || data[0]?.contest_id == null) {
@@ -524,7 +591,7 @@ app.post('/api/votes/free', auth, userLimiter, validator(voteFreeSchema), async 
     });
   } catch (e) {
     logger.error('Free vote error', e);
-    res.status(500).json({ error: 'Vote failed' });
+    res.status(500).json({ error: 'Vote failed', details: e.message });
   }
 });
 
@@ -533,8 +600,14 @@ app.post('/api/payments/create-intent', auth, userLimiter, validator(createInten
   try {
     const { votePackId, contestantId } = req.body;
 
-    const pack = votePacks.find(p => p.id === votePackId);
-    if (!pack) {
+    // Get vote pack from database
+    const { data: pack, error: packError } = await supabaseAdmin
+      .from('vote_packs')
+      .select('*')
+      .eq('id', votePackId)
+      .single();
+
+    if (packError || !pack) {
       return res.status(404).json({ error: 'Vote pack not found' });
     }
 
@@ -585,7 +658,7 @@ app.post('/api/payments/create-intent', auth, userLimiter, validator(createInten
     });
   } catch (e) {
     logger.error('Create payment intent error', e);
-    res.status(500).json({ error: 'Payment failed' });
+    res.status(500).json({ error: 'Payment failed', details: e.message });
   }
 });
 
@@ -659,7 +732,7 @@ app.get('/api/contestants/:id', async (req, res) => {
   try {
     const { data, error } = await supabaseAdmin
       .from('contestants')
-      .select('id, name, photo_url, city, state, total_votes, current_rank, prize_amount, contests(title, level)')
+      .select('id, name, photo_url, city, state, total_votes, current_rank, prize_amount, badges, contests(title, level)')
       .eq('id', req.params.id)
       .single();
 
@@ -670,7 +743,7 @@ app.get('/api/contestants/:id', async (req, res) => {
     res.json({ contestant: data });
   } catch (e) {
     logger.error('Get contestant error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching contestant', details: e.message });
   }
 });
 
@@ -686,17 +759,17 @@ app.get('/api/contestants/:id/comments', async (req, res) => {
       .limit(50);
 
     if (error) {
-      return res.status(500).json({ error: 'Fetch failed' });
+      return res.status(500).json({ error: 'Failed to fetch comments', details: error.message });
     }
 
     res.json({ comments: data || [] });
   } catch (e) {
     logger.error('Get comments error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching comments', details: e.message });
   }
 });
 
-// COMMENTS - Post comment
+// COMMENTS - Post comment - Fixed to require moderation
 app.post('/api/contestants/:id/comments', auth, userLimiter, async (req, res) => {
   try {
     const { content } = req.body;
@@ -705,25 +778,75 @@ app.post('/api/contestants/:id/comments', auth, userLimiter, async (req, res) =>
       return res.status(400).json({ error: 'Comment cannot be empty' });
     }
 
+    // Sanitize content to prevent XSS
+    const sanitizedContent = content.trim();
+
     const { data, error } = await supabaseAdmin
       .from('comments')
       .insert({
         user_id: req.user.id,
         contestant_id: req.params.id,
-        content: content.trim(),
-        is_approved: true
+        content: sanitizedContent,
+        is_approved: false // Require moderation
       })
       .select('*, users:user_id(name, photo_url)')
       .single();
 
     if (error) {
-      return res.status(500).json({ error: 'Comment failed' });
+      return res.status(500).json({ error: 'Failed to post comment', details: error.message });
     }
 
     res.json({ comment: data });
   } catch (e) {
     logger.error('Post comment error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error posting comment', details: e.message });
+  }
+});
+
+// NOTIFICATIONS - Get user notifications
+app.get('/api/notifications', auth, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('notifications')
+      .select('*')
+      .eq('user_id', req.user.id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      return res.status(500).json({ error: 'Failed to fetch notifications', details: error.message });
+    }
+
+    res.json({ notifications: data || [] });
+  } catch (e) {
+    logger.error('Get notifications error', e);
+    res.status(500).json({ error: 'Server error fetching notifications', details: e.message });
+  }
+});
+
+// NOTIFICATIONS - Mark notification as read
+app.put('/api/notifications/:id/read', auth, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('id', req.params.id)
+      .eq('user_id', req.user.id)
+      .select()
+      .single();
+
+    if (error) {
+      return res.status(500).json({ error: 'Failed to mark notification as read', details: error.message });
+    }
+
+    if (!data) {
+      return res.status(404).json({ error: 'Notification not found' });
+    }
+
+    res.json({ notification: data });
+  } catch (e) {
+    logger.error('Mark notification as read error', e);
+    res.status(500).json({ error: 'Server error updating notification', details: e.message });
   }
 });
 
@@ -798,7 +921,7 @@ app.get('/api/admin/stats', auth, adminOnly, async (req, res) => {
     });
   } catch (e) {
     logger.error('Get stats error', e);
-    res.status(500).json({ error: 'Failed to fetch statistics' });
+    res.status(500).json({ error: 'Failed to fetch statistics', details: e.message });
   }
 });
 
@@ -812,13 +935,13 @@ app.post('/api/admin/contests', auth, adminOnly, validator(contestSchema), async
       .single();
 
     if (error) {
-      return res.status(500).json({ error: 'Contest creation failed' });
+      return res.status(500).json({ error: 'Contest creation failed', details: error.message });
     }
 
     res.json({ success: true, contest: data });
   } catch (e) {
     logger.error('Create contest error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error creating contest', details: e.message });
   }
 });
 
@@ -841,26 +964,26 @@ app.post('/api/admin/contestants', auth, adminOnly, async (req, res) => {
       .select();
 
     if (error) {
-      return res.status(500).json({ error: 'Bulk insert failed' });
+      return res.status(500).json({ error: 'Bulk insert failed', details: error.message });
     }
 
     res.json({ success: true, count: data.length });
   } catch (e) {
     logger.error('Bulk insert error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error during bulk insert', details: e.message });
   }
 });
 
 // ADMIN - Upload contestant photo
 const upload = multer({
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
     if (/image/.test(file.mimetype)) cb(null, true);
     else cb(new Error('Only images allowed'));
   }
 });
 
-app.post('/api/contestants/:id/photo', auth, adminOnly, upload.single('photo'), async (req, res) => {
+app.post('/api/contestants/:id/photo', auth, adminOnly, uploadLimiter, upload.single('photo'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
@@ -880,7 +1003,7 @@ app.post('/api/contestants/:id/photo', auth, adminOnly, upload.single('photo'), 
 
     if (error) {
       logger.error('Upload error', error);
-      return res.status(500).json({ error: 'Upload failed' });
+      return res.status(500).json({ error: 'Upload failed', details: error.message });
     }
 
     const { data: urlData } = supabaseAdmin.storage
@@ -895,7 +1018,7 @@ app.post('/api/contestants/:id/photo', auth, adminOnly, upload.single('photo'), 
     res.json({ success: true, photo_url: urlData.publicUrl });
   } catch (e) {
     logger.error('Photo upload error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error during photo upload', details: e.message });
   }
 });
 
@@ -908,13 +1031,13 @@ app.get('/api/admin/users', auth, adminOnly, async (req, res) => {
       .order('created_at', { ascending: false });
 
     if (error) {
-      return res.status(500).json({ error: 'Failed to fetch users' });
+      return res.status(500).json({ error: 'Failed to fetch users', details: error.message });
     }
 
     res.json({ users: data || [] });
   } catch (e) {
     logger.error('Get users error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching users', details: e.message });
   }
 });
 
@@ -927,13 +1050,13 @@ app.get('/api/admin/payouts', auth, adminOnly, async (req, res) => {
       .order('requested_at', { ascending: false });
 
     if (error) {
-      return res.status(500).json({ error: 'Failed to fetch payouts' });
+      return res.status(500).json({ error: 'Failed to fetch payouts', details: error.message });
     }
 
     res.json({ payouts: data || [] });
   } catch (e) {
     logger.error('Get payouts error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching payouts', details: e.message });
   }
 });
 
@@ -946,13 +1069,13 @@ app.get('/api/admin/contests', auth, adminOnly, async (req, res) => {
       .order('created_at', { ascending: false });
 
     if (error) {
-      return res.status(500).json({ error: 'Failed to fetch contests' });
+      return res.status(500).json({ error: 'Failed to fetch contests', details: error.message });
     }
 
     res.json({ contests: data || [] });
   } catch (e) {
     logger.error('Get contests error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching contests', details: e.message });
   }
 });
 
@@ -965,13 +1088,99 @@ app.get('/api/admin/contestants', auth, adminOnly, async (req, res) => {
       .order('created_at', { ascending: false });
 
     if (error) {
-      return res.status(500).json({ error: 'Failed to fetch contestants' });
+      return res.status(500).json({ error: 'Failed to fetch contestants', details: error.message });
     }
 
     res.json({ contestants: data || [] });
   } catch (e) {
     logger.error('Get contestants error', e);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error fetching contestants', details: e.message });
+  }
+});
+
+// ADMIN - Vote packs CRUD operations
+app.get('/api/admin/vote-packs', auth, adminOnly, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('vote_packs')
+      .select('*')
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      return res.status(500).json({ error: 'Failed to fetch vote packs', details: error.message });
+    }
+
+    res.json({ votePacks: data || [] });
+  } catch (e) {
+    logger.error('Get vote packs error', e);
+    res.status(500).json({ error: 'Server error fetching vote packs', details: e.message });
+  }
+});
+
+app.post('/api/admin/vote-packs', auth, adminOnly, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('vote_packs')
+      .insert(req.body)
+      .select()
+      .single();
+
+    if (error) {
+      return res.status(500).json({ error: 'Failed to create vote pack', details: error.message });
+    }
+
+    res.json({ success: true, votePack: data });
+  } catch (e) {
+    logger.error('Create vote pack error', e);
+    res.status(500).json({ error: 'Server error creating vote pack', details: e.message });
+  }
+});
+
+app.put('/api/admin/vote-packs/:id', auth, adminOnly, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('vote_packs')
+      .update(req.body)
+      .eq('id', req.params.id)
+      .select()
+      .single();
+
+    if (error) {
+      return res.status(500).json({ error: 'Failed to update vote pack', details: error.message });
+    }
+
+    if (!data) {
+      return res.status(404).json({ error: 'Vote pack not found' });
+    }
+
+    res.json({ success: true, votePack: data });
+  } catch (e) {
+    logger.error('Update vote pack error', e);
+    res.status(500).json({ error: 'Server error updating vote pack', details: e.message });
+  }
+});
+
+app.delete('/api/admin/vote-packs/:id', auth, adminOnly, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('vote_packs')
+      .update({ is_active: false }) // Soft delete
+      .eq('id', req.params.id)
+      .select()
+      .single();
+
+    if (error) {
+      return res.status(500).json({ error: 'Failed to delete vote pack', details: error.message });
+    }
+
+    if (!data) {
+      return res.status(404).json({ error: 'Vote pack not found' });
+    }
+
+    res.json({ success: true });
+  } catch (e) {
+    logger.error('Delete vote pack error', e);
+    res.status(500).json({ error: 'Server error deleting vote pack', details: e.message });
   }
 });
 
@@ -1029,7 +1238,7 @@ app.post('/api/cron/advance', async (req, res) => {
     res.json({ success: true, processed });
   } catch (e) {
     logger.error('Cron advance error', e);
-    res.status(500).json({ error: 'Contest advancement failed' });
+    res.status(500).json({ error: 'Contest advancement failed', details: e.message });
   }
 });
 
@@ -1041,7 +1250,7 @@ app.use((req, res) => {
 // Global error handler
 app.use((err, req, res, next) => {
   logger.error('Unhandled error', err);
-  res.status(500).json({ error: 'Internal server error' });
+  res.status(500).json({ error: 'Internal server error', details: err.message });
 });
 
 // SERVER START

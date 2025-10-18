@@ -94,6 +94,75 @@ async function setupDatabase() {
       console.log(`✅ Found ${contestants.length} contestant(s)\n`);
     }
 
+    // Check vote packs
+    console.log('5️⃣ Checking vote packs...');
+    const { data: votePacks, error: votePackError } = await supabase
+      .from('vote_packs')
+      .select('*');
+
+    if (votePackError) {
+      console.error('❌ Error checking vote packs:', votePackError.message);
+    } else {
+      console.log(`✅ Found ${votePacks.length} vote pack(s)\n`);
+      
+      if (votePacks.length === 0) {
+        console.log('6️⃣ Inserting sample vote packs...');
+        const { data: newVotePacks, error: votePackInsertError } = await supabase
+          .from('vote_packs')
+          .insert([
+            { name: 'Starter Pack', vote_count: 150, price: 3.99, is_popular: false, is_best_value: false, sort_order: 1 },
+            { name: 'Value Pack', vote_count: 400, price: 7.99, is_popular: false, is_best_value: false, sort_order: 2 },
+            { name: 'Popular Pack', vote_count: 1000, price: 12.99, is_popular: true, is_best_value: false, sort_order: 3 },
+            { name: 'Power Pack', vote_count: 2000, price: 24.99, is_popular: false, is_best_value: false, sort_order: 4 },
+            { name: 'Mega Pack', vote_count: 5000, price: 54.99, is_popular: false, is_best_value: false, sort_order: 5 },
+            { name: 'Ultra Pack', vote_count: 10000, price: 99.99, is_popular: false, is_best_value: false, sort_order: 6 },
+            { name: 'Premium Pack', vote_count: 25000, price: 199.99, is_popular: false, is_best_value: false, sort_order: 7 },
+            { name: 'Champion Pack', vote_count: 50000, price: 349.99, is_popular: false, is_best_value: true, sort_order: 8 }
+          ])
+          .select();
+
+        if (votePackInsertError) {
+          console.error('❌ Error inserting vote packs:', votePackInsertError.message);
+        } else {
+          console.log(`✅ Inserted ${newVotePacks.length} sample vote pack(s)\n`);
+        }
+      }
+    }
+
+    // Check badges
+    console.log('7️⃣ Checking badges...');
+    const { data: badges, error: badgeError } = await supabase
+      .from('badges')
+      .select('*');
+
+    if (badgeError) {
+      console.error('❌ Error checking badges:', badgeError.message);
+    } else {
+      console.log(`✅ Found ${badges.length} badge(s)\n`);
+      
+      if (badges.length === 0) {
+        console.log('8️⃣ Inserting sample badges...');
+        const { data: newBadges, error: badgeInsertError } = await supabase
+          .from('badges')
+          .insert([
+            { name: 'Quarterfinalist', description: 'Advanced to the quarter-finals', criteria: '{"min_rank": 25}' },
+            { name: 'Top 100', description: 'Ranked in the top 100 contestants', criteria: '{"min_rank": 100}' },
+            { name: 'Semi-Finalist', description: 'Advanced to the semi-finals', criteria: '{"min_rank": 10}' },
+            { name: 'Finalist', description: 'Advanced to the finals', criteria: '{"min_rank": 5}' },
+            { name: 'Winner', description: 'Won the contest', criteria: '{"min_rank": 1}' },
+            { name: 'Popular Choice', description: 'Received over 10,000 votes', criteria: '{"min_votes": 10000}' },
+            { name: 'Rising Star', description: 'Received first 100 votes', criteria: '{"min_votes": 100}' }
+          ])
+          .select();
+
+        if (badgeInsertError) {
+          console.error('❌ Error inserting badges:', badgeInsertError.message);
+        } else {
+          console.log(`✅ Inserted ${newBadges.length} sample badge(s)\n`);
+        }
+      }
+    }
+
     console.log('✨ Database setup complete!\n');
     console.log('🚀 You can now start the server with: npm start');
     console.log('🌐 Test the API at: http://localhost:3000/api/contests\n');

@@ -1,5 +1,4 @@
-// Utility Functions
-const API_BASE_URL = 'http://localhost:3000';
+// Utility functions and helpers
 
 // Format number with commas
 function formatNumber(num) {
@@ -180,36 +179,9 @@ function validateEmail(email) {
     return re.test(email);
 }
 
-// Validate password with detailed requirements
+// Validate password
 function validatePassword(password) {
-    const errors = [];
-    
-    if (password.length < 8) {
-        errors.push('Password must be at least 8 characters long');
-    }
-    
-    if (!/[A-Z]/.test(password)) {
-        errors.push('Password must contain at least one uppercase letter');
-    }
-    
-    if (!/[a-z]/.test(password)) {
-        errors.push('Password must contain at least one lowercase letter');
-    }
-    
-    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-        errors.push('Password must contain at least one special character (!@#$%^&*(),.?":{}|<>)');
-    }
-    
-    return {
-        isValid: errors.length === 0,
-        errors: errors
-    };
-}
-
-// Simple password check (returns boolean for backward compatibility)
-function isPasswordValid(password) {
-    const result = validatePassword(password);
-    return result.isValid;
+    return password.length >= 6;
 }
 
 // Store data in localStorage
@@ -276,6 +248,75 @@ async function shareContest(contest) {
     }
 }
 
+// Initialize Facebook SDK if not already loaded
+function initializeFacebookSDK() {
+    if (window.FB) return Promise.resolve();
+    
+    return new Promise((resolve) => {
+        // Check if SDK script is already being loaded
+        if (document.getElementById('facebook-jssdk')) {
+            // Wait for SDK to load
+            const checkFB = setInterval(() => {
+                if (window.FB) {
+                    clearInterval(checkFB);
+                    resolve();
+                }
+            }, 100);
+            return;
+        }
+        
+        // Load Facebook SDK
+        window.fbAsyncInit = function() {
+            window.FB.init({
+                appId: '123456789012345', // Replace with your Facebook App ID
+                cookie: true,
+                xfbml: true,
+                version: 'v18.0'
+            });
+            resolve();
+        };
+
+        // Add SDK script
+        (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) return;
+            js = d.createElement(s); js.id = id;
+            js.src = "https://connect.facebook.net/en_US/sdk.js";
+            js.onload = function() {
+                if (!window.fbAsyncInit) {
+                    // If fbAsyncInit wasn't called, resolve anyway
+                    resolve();
+                }
+            };
+            fjs.parentNode.insertBefore(js, fjs);
+        }(document, 'script', 'facebook-jssdk'));
+    });
+}
+
+// Facebook sharing functionality
+async function shareOnFacebook(url, title, description) {
+    // Ensure Facebook SDK is loaded
+    await initializeFacebookSDK();
+    
+    if (window.FB) {
+        window.FB.ui({
+            method: 'share',
+            href: url || window.location.href,
+            quote: description || document.querySelector('meta[property="og:description"]')?.content || document.querySelector('meta[name="description"]')?.content
+        }, function(response) {
+            if (response && !response.error_message) {
+                showToast('Successfully shared on Facebook!');
+            } else {
+                showToast('Failed to share on Facebook', 'error');
+            }
+        });
+    } else {
+        // Fallback to Facebook share dialog URL
+        const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url || window.location.href)}`;
+        window.open(facebookShareUrl, '_blank', 'width=600,height=400');
+    }
+}
+
 // Format file size
 function formatFileSize(bytes) {
     if (bytes === 0) return '0 Bytes';
@@ -323,13 +364,14 @@ window.utils = {
     createSkeleton,
     validateEmail,
     validatePassword,
-    isPasswordValid,
     storeData,
     getData,
     removeData,
     generateId,
     copyToClipboard,
     shareContest,
+    shareOnFacebook,
+    initializeFacebookSDK,
     formatFileSize,
     getRelativeTime,
     API_BASE_URL

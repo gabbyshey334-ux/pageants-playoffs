@@ -15,7 +15,8 @@ function initializeStripe() {
         return;
     }
     
-    votingState.stripe = window.Stripe('pk_test_your_stripe_publishable_key'); // Replace with actual key
+    // Use test key for development
+    votingState.stripe = window.Stripe('pk_test_6pRNASCoBOKtIshFeQd4XMUh');
 }
 
 // Vote pack data

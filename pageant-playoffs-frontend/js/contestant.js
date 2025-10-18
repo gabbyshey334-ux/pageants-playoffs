@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     
     await initializeContestantProfile(contestantId);
+    
+    // Update Open Graph tags dynamically
+    updateOpenGraphTags();
 });
 
 // Get contestant ID from URL
@@ -286,20 +289,6 @@ function updateVoteButton() {
 
 // Setup real-time updates
 function setupRealTimeUpdates(contestantId) {
-    // Update vote count every 5 seconds
-    setInterval(async () => {
-        try {
-            const contestant = await api.contestant.getContestant(contestantId);
-            contestantState.contestant = contestant;
-            
-            // Update vote count display
-            const votesEl = document.getElementById('total-votes');
-            if (votesEl) {
-                votesEl.textContent = utils.formatNumber(contestant.votes || 0);
-            }
-            
-            // Setup real-time updates - DISABLED to prevent page reloading
-function setupRealTimeUpdates(contestantId) {
     console.log('Real-time updates disabled for contestant page');
     // Real-time updates are disabled to prevent constant page reloading
 }
@@ -515,16 +504,46 @@ function shareContestant(platform) {
     if (!contestantState.contestant) return;
     
     const shareUrl = `${window.location.origin}/contestant.html?id=${contestantState.contestant.id}`;
-    const shareText = `Vote for ${contestantState.contestant.name} in the ${contestantState.contest?.title || 'contest'}!`;
+    const shareText = `Vote for ${contestantState.contestant.name} in the ${contestantState.contest?.title || 'contest'}! #PageantPlayoffs`;
     
-    if (navigator.share) {
-        navigator.share({
-            title: `Vote for ${contestantState.contestant.name}`,
-            text: shareText,
-            url: shareUrl
-        });
-    } else {
-        utils.copyToClipboard(shareUrl);
+    switch (platform) {
+        case 'facebook':
+            // Use Facebook Share Dialog for better integration
+            if (window.FB) {
+                window.FB.ui({
+                    method: 'share',
+                    href: shareUrl,
+                    quote: shareText
+                }, function(response) {
+                    if (response && !response.error_message) {
+                        utils.showToast('Successfully shared on Facebook!');
+                    } else {
+                        utils.showToast('Failed to share on Facebook', 'error');
+                    }
+                });
+            } else {
+                // Fallback to web share API
+                if (navigator.share) {
+                    navigator.share({
+                        title: `Vote for ${contestantState.contestant.name}`,
+                        text: shareText,
+                        url: shareUrl
+                    });
+                } else {
+                    utils.copyToClipboard(shareUrl);
+                }
+            }
+            break;
+        default:
+            if (navigator.share) {
+                navigator.share({
+                    title: `Vote for ${contestantState.contestant.name}`,
+                    text: shareText,
+                    url: shareUrl
+                });
+            } else {
+                utils.copyToClipboard(shareUrl);
+            }
     }
 }
 
@@ -543,6 +562,43 @@ function showLoading() {
 function hideLoading() {
     const loadingElements = document.querySelectorAll('.loading-spinner');
     loadingElements.forEach(el => el.style.display = 'none');
+}
+
+// Update Open Graph tags dynamically
+function updateOpenGraphTags() {
+    if (!contestantState.contestant) return;
+    
+    // Update title
+    document.title = `Vote for ${contestantState.contestant.name} - PageantPlayoffs`;
+    
+    // Update meta tags
+    updateMetaTag('og:title', `Vote for ${contestantState.contestant.name} - PageantPlayoffs`);
+    updateMetaTag('og:description', `Support ${contestantState.contestant.name} in the ${contestantState.contest?.title || 'pageant'} competition. Vote now and help them win! #PageantPlayoffs`);
+    updateMetaTag('og:url', window.location.href);
+    
+    // Update image if available
+    if (contestantState.contestant.image) {
+        updateMetaTag('og:image', contestantState.contestant.image);
+    }
+    
+    // Update Twitter tags
+    updateMetaTag('twitter:title', `Vote for ${contestantState.contestant.name} - PageantPlayoffs`);
+    updateMetaTag('twitter:description', `Support ${contestantState.contestant.name} in the ${contestantState.contest?.title || 'pageant'} competition. Vote now and help them win! #PageantPlayoffs`);
+    
+    if (contestantState.contestant.image) {
+        updateMetaTag('twitter:image', contestantState.contestant.image);
+    }
+}
+
+// Helper function to update meta tags
+function updateMetaTag(property, content) {
+    let metaTag = document.querySelector(`meta[property="${property}"]`);
+    if (!metaTag) {
+        metaTag = document.createElement('meta');
+        metaTag.setAttribute('property', property);
+        document.head.appendChild(metaTag);
+    }
+    metaTag.setAttribute('content', content);
 }
 
 // Export functions for global use

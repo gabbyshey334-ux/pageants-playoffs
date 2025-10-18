@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fetch Test - PageantPlayoffs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Fetch Test</h1>
+    
+    <div class="test-section info">
+        <h2>Test Information</h2>
+        <p>This page will test direct fetch calls to the API.</p>
+    </div>
+    
+    <div class="test-section">
+        <h2>Direct Fetch Tests</h2>
+        <button onclick="testDirectFetch('http://localhost:3000/api/health')">Test Health Endpoint</button>
+        <button onclick="testDirectFetch('http://localhost:3000/api/stats/homepage')">Test Homepage Stats</button>
+        <button onclick="testDirectFetchWithCors('http://localhost:3000/api/health')">Test Health with CORS</button>
+        <div id="fetch-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Utils-based Fetch Tests</h2>
+        <button onclick="testUtilsFetch()">Test Utils-based Fetch</button>
+        <div id="utils-results"></div>
+    </div>
+    
+    <script src="js/utils.js"></script>
+    
+    <script>
+        // Test direct fetch
+        async function testDirectFetch(url) {
+            const results = document.getElementById('fetch-results');
+            try {
+                results.innerHTML = `<p>Testing direct fetch to ${url}...</p>`;
+                results.className = 'test-section info';
+                
+                const response = await fetch(url);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<h3>Direct Fetch Test Results:</h3>
+                        <p>✅ Fetch successful to ${url}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    results.className = 'test-section success';
+                } else {
+                    results.innerHTML = `<h3>Direct Fetch Test Results:</h3>
+                        <p>❌ Fetch returned error: ${response.status} ${response.statusText}</p>
+                        <p>URL: ${url}</p>`;
+                    results.className = 'test-section error';
+                }
+            } catch (error) {
+                results.innerHTML = `<h3>Direct Fetch Test Error:</h3>
+                    <p>❌ Fetch failed: ${error.message}</p>
+                    <p>Type: ${error.constructor.name}</p>
+                    <p>URL: ${url}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test direct fetch with CORS headers
+        async function testDirectFetchWithCors(url) {
+            const results = document.getElementById('fetch-results');
+            try {
+                results.innerHTML = `<p>Testing direct fetch with CORS to ${url}...</p>`;
+                results.className = 'test-section info';
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<h3>Direct Fetch with CORS Test Results:</h3>
+                        <p>✅ Fetch with CORS successful to ${url}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    results.className = 'test-section success';
+                } else {
+                    results.innerHTML = `<h3>Direct Fetch with CORS Test Results:</h3>
+                        <p>❌ Fetch with CORS returned error: ${response.status} ${response.statusText}</p>
+                        <p>URL: ${url}</p>`;
+                    results.className = 'test-section error';
+                }
+            } catch (error) {
+                results.innerHTML = `<h3>Direct Fetch with CORS Test Error:</h3>
+                    <p>❌ Fetch with CORS failed: ${error.message}</p>
+                    <p>Type: ${error.constructor.name}</p>
+                    <p>URL: ${url}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+        
+        // Test utils-based fetch
+        async function testUtilsFetch() {
+            const results = document.getElementById('utils-results');
+            try {
+                results.innerHTML = '<p>Testing utils-based fetch...</p>';
+                results.className = 'test-section info';
+                
+                // Check if utils is available
+                if (typeof utils === 'undefined') {
+                    results.innerHTML = '<h3>Utils-based Fetch Test Error:</h3><p>❌ Utils module not loaded</p>';
+                    results.className = 'test-section error';
+                    return;
+                }
+                
+                const baseUrl = utils.API_BASE_URL || 'http://localhost:3000';
+                const url = `${baseUrl}/api/health`;
+                
+                results.innerHTML = `<p>Testing utils-based fetch to ${url}...</p>`;
+                
+                const response = await fetch(url);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<h3>Utils-based Fetch Test Results:</h3>
+                        <p>✅ Utils-based fetch successful</p>
+                        <p>Base URL: ${baseUrl}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    results.className = 'test-section success';
+                } else {
+                    results.innerHTML = `<h3>Utils-based Fetch Test Results:</h3>
+                        <p>❌ Utils-based fetch returned error: ${response.status} ${response.statusText}</p>
+                        <p>Base URL: ${baseUrl}</p>`;
+                    results.className = 'test-section error';
+                }
+            } catch (error) {
+                results.innerHTML = `<h3>Utils-based Fetch Test Error:</h3>
+                    <p>❌ Utils-based fetch failed: ${error.message}</p>
+                    <p>Type: ${error.constructor.name}</p>`;
+                results.className = 'test-section error';
+            }
+        }
+    </script>
+</body>
+</html>

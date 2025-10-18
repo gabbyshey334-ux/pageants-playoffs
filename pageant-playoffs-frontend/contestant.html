@@ -4,7 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contestant Profile - PageantPlayoffs</title>
-    <meta name="description" content="View contestant profile and cast your vote!">
+    <meta name="description" content="View contestant profile and vote for your favorite pageant contestant.">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="profile">
+    <meta property="og:url" content="https://pageantplayoffs.com/contestant.html">
+    <meta property="og:title" content="Vote for [Contestant Name] - PageantPlayoffs">
+    <meta property="og:description" content="Support [Contestant Name] in the pageant competition. Vote now and help them win!">
+    <meta property="og:image" content="https://pageantplayoffs.com/assets/contestant-placeholder.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="PageantPlayoffs">
+    <meta property="og:locale" content="en_US">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://pageantplayoffs.com/contestant.html">
+    <meta property="twitter:title" content="Vote for [Contestant Name] - PageantPlayoffs">
+    <meta property="twitter:description" content="Support [Contestant Name] in the pageant competition. Vote now and help them win!">
+    <meta property="twitter:image" content="https://pageantplayoffs.com/assets/contestant-placeholder.jpg">
+    
+    <!-- Facebook App ID -->
+    <meta property="fb:app_id" content="123456789012345">
+    
     <link rel="stylesheet" href="css/contestant-card.css">
     <link rel="stylesheet" href="css/vote-packs.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -32,7 +54,7 @@
             </div>
 
             <!-- Vote Button -->
-            <button class="vote-btn-mega" id="vote-btn">Vote</button>
+            <button class="vote-btn-mega" id="vote-btn" onclick="window.location.href='premium-vote-packs.html'">Vote</button>
 
             <!-- Stats Row -->
             <div class="stats-row-card">
@@ -103,11 +125,11 @@
                     </svg>
                     <span>Share</span>
                 </button>
-                <button class="action-btn facebook-btn">
+                <button class="action-btn facebook-btn" onclick="shareOnFacebook()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                     </svg>
-                    <span>Follow</span>
+                    <span>Share on Facebook</span>
                 </button>
             </div>
 
@@ -309,9 +331,10 @@
         </div>
     </div>
 
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/diamond-generator.js"></script>
-    <script src="js/vote-packs.js"></script>
-    <script src="js/contestant-card.js"></script>
+    <script src="js/facebook-sdk.js"></script>
+    <script src="js/contestant.js"></script>
 </body>
 </html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Test - PageantPlayoffs</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: #f5f7fa;
+        }
+        .test-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #8B5CF6;
+        }
+        .test-button {
+            background: linear-gradient(135deg, #8B5CF6, #EC4899);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0.5rem 0;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+        }
+        .test-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            background: #e5e7eb;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .loading {
+            background: #fef3c7;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>PageantPlayoffs Connection Test</h1>
+        <p>Click each button to test the connectivity between frontend and backend:</p>
+        
+        <div class="test-section">
+            <h2>1. Backend Health Check</h2>
+            <button class="test-button" onclick="testBackendHealth()">Test Backend Health</button>
+            <div id="health-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Database Connection</h2>
+            <button class="test-button" onclick="testDatabaseConnection()">Test Database Connection</button>
+            <div id="db-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. API Endpoints</h2>
+            <button class="test-button" onclick="testApiEndpoints()">Test API Endpoints</button>
+            <div id="api-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. Vote Packs</h2>
+            <button class="test-button" onclick="testVotePacks()">Test Vote Packs</button>
+            <div id="vote-packs-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>5. Contests</h2>
+            <button class="test-button" onclick="testContests()">Test Contests</button>
+            <div id="contests-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Overall Status</h2>
+            <div id="overall-status" class="test-result">
+                Run tests above to check connectivity
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {
+            health: false,
+            database: false,
+            api: false,
+            votePacks: false,
+            contests: false
+        };
+        
+        function updateOverallStatus() {
+            const allPassed = Object.values(testResults).every(result => result === true);
+            const statusEl = document.getElementById('overall-status');
+            
+            if (allPassed) {
+                statusEl.textContent = '✅ All tests passed! System is 100% functional.';
+                statusEl.className = 'test-result success';
+            } else {
+                const failedTests = Object.entries(testResults)
+                    .filter(([key, value]) => value === false)
+                    .map(([key]) => key);
+                
+                if (failedTests.length > 0) {
+                    statusEl.textContent = `❌ Some tests failed: ${failedTests.join(', ')}`;
+                    statusEl.className = 'test-result error';
+                } else {
+                    statusEl.textContent = '⏳ Run tests to check connectivity';
+                    statusEl.className = 'test-result';
+                }
+            }
+        }
+        
+        async function testBackendHealth() {
+            const resultEl = document.getElementById('health-result');
+            resultEl.style.display = 'block';
+            resultEl.textContent = 'Testing backend health...';
+            resultEl.className = 'test-result loading';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/health');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultEl.textContent = `✅ Backend is healthy\nStatus: ${data.status}\nTimestamp: ${data.timestamp}`;
+                    resultEl.className = 'test-result success';
+                    testResults.health = true;
+                } else {
+                    resultEl.textContent = `❌ Backend returned error: ${response.status} ${response.statusText}`;
+                    resultEl.className = 'test-result error';
+                    testResults.health = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ Backend connection failed: ${error.message}\nMake sure the backend server is running on port 3000`;
+                resultEl.className = 'test-result error';
+                testResults.health = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        async function testDatabaseConnection() {
+            const resultEl = document.getElementById('db-result');
+            resultEl.style.display = 'block';
+            resultEl.textContent = 'Testing database connection...';
+            resultEl.className = 'test-result loading';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/test-env');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultEl.textContent = `✅ Database connection test\nSupabase URL: ${data.supabaseUrl}\nService Key: ${data.supabaseServiceKey}\nAnon Key: ${data.supabaseAnonKey}`;
+                    resultEl.className = 'test-result success';
+                    testResults.database = data.supabaseUrl === 'Set' && data.supabaseServiceKey === 'Set' && data.supabaseAnonKey === 'Set';
+                } else {
+                    resultEl.textContent = `❌ Database test returned error: ${response.status} ${response.statusText}`;
+                    resultEl.className = 'test-result error';
+                    testResults.database = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ Database connection test failed: ${error.message}\nCheck your .env file configuration`;
+                resultEl.className = 'test-result error';
+                testResults.database = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        async function testApiEndpoints() {
+            const resultEl = document.getElementById('api-result');
+            resultEl.style.display = 'block';
+            resultEl.textContent = 'Testing API endpoints...';
+            resultEl.className = 'test-result loading';
+            
+            try {
+                // Test homepage stats
+                const statsResponse = await fetch('http://localhost:3000/api/stats/homepage');
+                let statsData = null;
+                if (statsResponse.ok) {
+                    statsData = await statsResponse.json();
+                }
+                
+                // Test contests endpoint
+                const contestsResponse = await fetch('http://localhost:3000/api/contests');
+                let contestsData = null;
+                if (contestsResponse.ok) {
+                    contestsData = await contestsResponse.json();
+                }
+                
+                resultEl.textContent = `✅ API Endpoints Test Results:
+
+Homepage Stats:
+${JSON.stringify(statsData, null, 2)}
+
+Contests:
+${JSON.stringify(contestsData, null, 2)}`;
+                resultEl.className = 'test-result success';
+                testResults.api = statsResponse.ok && contestsResponse.ok;
+            } catch (error) {
+                resultEl.textContent = `❌ API endpoints test failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.api = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        async function testVotePacks() {
+            const resultEl = document.getElementById('vote-packs-result');
+            resultEl.style.display = 'block';
+            resultEl.textContent = 'Testing vote packs...';
+            resultEl.className = 'test-result loading';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/votes/vote-packs');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultEl.textContent = `✅ Vote Packs Test Results:\nFound ${data.votePacks?.length || 0} vote packs\n\n${JSON.stringify(data, null, 2)}`;
+                    resultEl.className = 'test-result success';
+                    testResults.votePacks = true;
+                } else {
+                    resultEl.textContent = `❌ Vote packs test returned error: ${response.status} ${response.statusText}`;
+                    resultEl.className = 'test-result error';
+                    testResults.votePacks = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ Vote packs test failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.votePacks = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        async function testContests() {
+            const resultEl = document.getElementById('contests-result');
+            resultEl.style.display = 'block';
+            resultEl.textContent = 'Testing contests...';
+            resultEl.className = 'test-result loading';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/contests');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultEl.textContent = `✅ Contests Test Results:\nFound ${data.contests?.length || 0} contests\n\n${JSON.stringify(data, null, 2)}`;
+                    resultEl.className = 'test-result success';
+                    testResults.contests = true;
+                } else {
+                    resultEl.textContent = `❌ Contests test returned error: ${response.status} ${response.statusText}`;
+                    resultEl.className = 'test-result error';
+                    testResults.contests = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ Contests test failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.contests = false;
+            }
+            
+            updateOverallStatus();
+        }
+    </script>
+</body>
+</html>

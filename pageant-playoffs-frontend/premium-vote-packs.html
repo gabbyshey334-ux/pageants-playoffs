@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Vote Packs - PageantPlayoffs</title>
+    <link rel="stylesheet" href="css/premium.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body>
+    <!-- Header -->
+    <header class="premium-header">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="assets/logo.svg" alt="PageantPlayoffs" class="logo">
+                <span class="brand-text">PageantPlayoffs</span>
+            </div>
+            <nav class="header-nav">
+                <div class="nav-menu" id="nav-menu">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="contest.html" class="nav-link">Contests</a>
+                    <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+                    <a href="login.html" class="nav-link">Sign In</a>
+                </div>
+                <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">💎 PREMIUM VOTING EXPERIENCE</div>
+                <h1 class="hero-title">Power Up Your Favorite Contestant</h1>
+                <p class="hero-subtitle">Boost your contestant with our premium vote packs and help them climb to victory</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-value">10 min</div>
+                        <div class="stat-label">Free Vote Cooldown</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-value">9 Tiers</div>
+                        <div class="stat-label">Voting Options</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔒</div>
+                        <div class="stat-value">100% Secure</div>
+                        <div class="stat-label">Payment Processing</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Voting System Explanation -->
+    <section class="voting-system">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Our Voting System</h2>
+                <p class="section-subtitle">Two ways to support your favorite contestants</p>
+            </div>
+            
+            <div class="voting-options">
+                <div class="voting-option">
+                    <div class="option-icon free">🎁</div>
+                    <h3>Free Votes</h3>
+                    <p>Cast 1 free vote every 10 minutes per user</p>
+                    <div class="cooldown-info">
+                        <span class="cooldown-timer">10:00</span>
+                        <span class="cooldown-label">minutes cooldown</span>
+                    </div>
+                </div>
+                
+                <div class="voting-option">
+                    <div class="option-icon premium">💎</div>
+                    <h3>Premium Vote Packs</h3>
+                    <p>Purchase vote packs for maximum impact</p>
+                    <div class="savings-badge">Save up to 40%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Premium Vote Packs -->
+    <section class="premium-packs">
+        <div class="container">
+            <div class="section-header center">
+                <h2 class="section-title">Voting Options</h2>
+                <p class="section-subtitle">Choose the perfect way to support your contestant</p>
+            </div>
+            
+            <div class="packs-grid">
+                <!-- Free Vote -->
+                <div class="pack-card free" data-pack-id="free">
+                    <div class="pack-header">
+                        <h3 class="pack-name">Free Vote</h3>
+                        <div class="pack-votes">1 vote</div>
+                    </div>
+                    <div class="pack-price">Free</div>
+                    <div class="pack-per-vote">Every 10 minutes</div>
+                    <ul class="pack-features">
+                        <li>1 vote every 10 minutes</li>
+                        <li>Completely free</li>
+                        <li>Instant vote delivery</li>
+                        <li>No payment required</li>
+                    </ul>
+                    <button class="pack-button">Cast Free Vote</button>
+                </div>
+                
+                <!-- Starter Pack -->
+                <div class="pack-card" data-pack-id="1">
+                    <div class="pack-header">
+                        <h3 class="pack-name">Starter Pack</h3>
+                        <div class="pack-votes">150 votes</div>
+                    </div>
+                    <div class="pack-price">$3.99</div>
+                    <div class="pack-per-vote">$0.027/vote</div>
+                    <ul class="pack-features">
+                        <li>Perfect for testing the waters</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+                
+                <!-- Value Pack -->
+                <div class="pack-card" data-pack-id="2">
+                    <div class="pack-header">
+                        <h3 class="pack-name">Value Pack</h3>
+                        <div class="pack-votes">400 votes</div>
+                    </div>
+                    <div class="pack-price">$7.99</div>
+                    <div class="pack-per-vote">$0.020/vote</div>
+                    <ul class="pack-features">
+                        <li>Better value than starter</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+                
+                <!-- Popular Pack -->
+                <div class="pack-card popular" data-pack-id="3">
+                    <div class="popular-badge">MOST POPULAR</div>
+                    <div class="pack-header">
+                        <h3 class="pack-name">Popular Pack</h3>
+                        <div class="pack-votes">1,000 votes</div>
+                    </div>
+                    <div class="pack-price">$12.99</div>
+                    <div class="pack-per-vote">$0.013/vote</div>
+                    <ul class="pack-features">
+                        <li>Our most popular choice</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                        <li>15% better value</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+                
+                <!-- Power Pack -->
+                <div class="pack-card" data-pack-id="4">
+                    <div class="pack-header">
+                        <h3 class="pack-name">Power Pack</h3>
+                        <div class="pack-votes">2,000 votes</div>
+                    </div>
+                    <div class="pack-price">$24.99</div>
+                    <div class="pack-per-vote">$0.012/vote</div>
+                    <ul class="pack-features">
+                        <li>Significant vote boost</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                        <li>20% better value</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+                
+                <!-- Mega Pack -->
+                <div class="pack-card" data-pack-id="5">
+                    <div class="pack-header">
+                        <h3 class="pack-name">Mega Pack</h3>
+                        <div class="pack-votes">5,000 votes</div>
+                    </div>
+                    <div class="pack-price">$54.99</div>
+                    <div class="pack-per-vote">$0.011/vote</div>
+                    <ul class="pack-features">
+                        <li>Massive vote impact</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                        <li>25% better value</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+                
+                <!-- Ultra Pack -->
+                <div class="pack-card" data-pack-id="6">
+                    <div class="pack-header">
+                        <h3 class="pack-name">Ultra Pack</h3>
+                        <div class="pack-votes">10,000 votes</div>
+                    </div>
+                    <div class="pack-price">$99.99</div>
+                    <div class="pack-per-vote">$0.010/vote</div>
+                    <ul class="pack-features">
+                        <li>Ultimate vote power</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                        <li>30% better value</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+                
+                <!-- Premium Pack -->
+                <div class="pack-card" data-pack-id="7">
+                    <div class="pack-header">
+                        <h3 class="pack-name">Premium Pack</h3>
+                        <div class="pack-votes">25,000 votes</div>
+                    </div>
+                    <div class="pack-price">$199.99</div>
+                    <div class="pack-per-vote">$0.008/vote</div>
+                    <ul class="pack-features">
+                        <li>Maximum impact</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                        <li>35% better value</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+                
+                <!-- Champion Pack -->
+                <div class="pack-card champion" data-pack-id="8">
+                    <div class="champion-badge">BEST VALUE</div>
+                    <div class="pack-header">
+                        <h3 class="pack-name">Champion Pack</h3>
+                        <div class="pack-votes">50,000 votes</div>
+                    </div>
+                    <div class="pack-price">$349.99</div>
+                    <div class="pack-per-vote">$0.007/vote</div>
+                    <ul class="pack-features">
+                        <li>Maximum vote impact</li>
+                        <li>Instant vote delivery</li>
+                        <li>Secure payment processing</li>
+                        <li>40% better value</li>
+                        <li>Priority support</li>
+                    </ul>
+                    <button class="pack-button">Select Pack</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <div class="container">
+            <div class="section-header center">
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-subtitle">Simple steps to boost your contestant</p>
+            </div>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Select Contestant</h3>
+                    <p>Choose the contestant you want to support from any active contest</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Choose Pack</h3>
+                    <p>Select from our 9 voting options</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Secure Payment</h3>
+                    <p>Complete payment with our 100% secure checkout (free votes don't require payment)</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Instant Boost</h3>
+                    <p>Watch your contestant's vote count rise instantly</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security & Trust -->
+    <section class="security-trust">
+        <div class="container">
+            <div class="trust-content">
+                <div class="trust-icons">
+                    <div class="trust-icon">
+                        <div class="icon-bg">🔒</div>
+                        <span>256-bit SSL Encryption</span>
+                    </div>
+                    <div class="trust-icon">
+                        <div class="icon-bg">💳</div>
+                        <span>PCI DSS Compliant</span>
+                    </div>
+                    <div class="trust-icon">
+                        <div class="icon-bg">🛡️</div>
+                        <span>Fraud Protection</span>
+                    </div>
+                </div>
+                
+                <div class="trust-text">
+                    <h3>Your Security is Our Priority</h3>
+                    <p>All payments are processed through Stripe, the world's most secure payment platform. We never store your credit card information and all transactions are encrypted end-to-end.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+        <div class="container">
+            <div class="section-header center">
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="section-subtitle">Everything you need to know about voting</p>
+            </div>
+            
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h3>How often can I cast free votes?</h3>
+                    <p>You can cast 1 free vote every 10 minutes per user account. The cooldown timer resets automatically after 10 minutes.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h3>Are votes distributed immediately?</h3>
+                    <p>Yes, all paid votes are distributed instantly upon successful payment completion.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h3>Can I combine free and paid votes?</h3>
+                    <p>Absolutely! You can cast free votes every 10 minutes and purchase as many vote packs as you'd like.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h3>What payment methods do you accept?</h3>
+                    <p>We accept all major credit and debit cards including Visa, Mastercard, American Express, and Discover.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h3>Is there a limit to how many vote packs I can buy?</h3>
+                    <p>No, there are no limits. You can purchase as many vote packs as you'd like for any contestant.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <h3>What happens if I need a refund?</h3>
+                    <p>All sales are final, but we offer a 100% satisfaction guarantee. Contact support if you have any issues.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Boost Your Favorite Contestant?</h2>
+                <p class="cta-subtitle">Join thousands of supporters making a difference today</p>
+                <button class="cta-button" onclick="window.location.href='contest.html'">Browse Contests</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="premium-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-brand">
+                        <img src="assets/logo.svg" alt="PageantPlayoffs" class="footer-logo">
+                        <span class="footer-brand-text">PageantPlayoffs</span>
+                    </div>
+                    <p class="footer-description">The future of pageant competition. Multi-tier contests with real prizes and recognition.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>CONTESTS</h4>
+                    <ul>
+                        <li><a href="contest.html">Browse Contests</a></li>
+                        <li><a href="register.html">Join Contest</a></li>
+                        <li><a href="#categories">Categories</a></li>
+                        <li><a href="#prizes">Prizes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>COMPANY</h4>
+                    <ul>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>LEGAL</h4>
+                    <ul>
+                        <li><a href="#terms">Terms of Service</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#cookies">Cookie Policy</a></li>
+                        <li><a href="#refund">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PageantPlayoffs. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const navToggle = document.getElementById('nav-toggle');
+            const navMenu = document.getElementById('nav-menu');
+            
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', function() {
+                    navMenu.classList.toggle('active');
+                    
+                    // Animate hamburger icon
+                    const spans = navToggle.querySelectorAll('span');
+                    if (navMenu.classList.contains('active')) {
+                        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+                        spans[1].style.opacity = '0';
+                        spans[2].style.transform = 'rotate(-45deg) translate(7px, -6px)';
+                    } else {
+                        spans[0].style.transform = 'none';
+                        spans[1].style.opacity = '1';
+                        spans[2].style.transform = 'none';
+                    }
+                });
+            }
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', function(event) {
+                if (navMenu && navMenu.classList.contains('active') && 
+                    !navToggle.contains(event.target) && 
+                    !navMenu.contains(event.target)) {
+                    navMenu.classList.remove('active');
+                    
+                    // Reset hamburger icon
+                    const spans = navToggle.querySelectorAll('span');
+                    spans[0].style.transform = 'none';
+                    spans[1].style.opacity = '1';
+                    spans[2].style.transform = 'none';
+                }
+            });
+        });
+        
+        // Enhanced pack selection functionality with API integration
+        document.querySelectorAll('.pack-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const packCard = this.closest('.pack-card');
+                const packId = packCard.dataset.packId;
+                
+                if (packId === 'free') {
+                    // Handle free vote
+                    handleFreeVote();
+                } else {
+                    // Handle paid vote packs
+                    handlePaidVotePack(packId);
+                }
+            });
+        });
+        
+        // Handle free vote
+        async function handleFreeVote() {
+            try {
+                // Check if user is logged in
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    alert('Please log in to cast a free vote');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                // In a real implementation, this would call the API
+                alert('You selected the Free Vote option! In a real implementation, this would cast a free vote for the selected contestant.');
+                
+                // Example API call (uncomment when backend is ready):
+                /*
+                const response = await api.voting.castFreeVote(selectedContestantId);
+                if (response.success) {
+                    alert('Free vote cast successfully!');
+                }
+                */
+            } catch (error) {
+                console.error('Error casting free vote:', error);
+                alert('Failed to cast free vote. Please try again.');
+            }
+        }
+        
+        // Handle paid vote packs
+        async function handlePaidVotePack(packId) {
+            try {
+                // Check if user is logged in
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    alert('Please log in to purchase vote packs');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                // Get pack details
+                const packCard = document.querySelector(`[data-pack-id="${packId}"]`);
+                const packName = packCard.querySelector('.pack-name').textContent;
+                const packVotes = packCard.querySelector('.pack-votes').textContent;
+                const packPrice = packCard.querySelector('.pack-price').textContent;
+                
+                // In a real implementation, this would open the payment form
+                alert(`You selected the ${packName} with ${packVotes} for ${packPrice}! In a real implementation, this would open the payment form.`);
+                
+                // Example API call (uncomment when backend is ready):
+                /*
+                const { clientSecret, paymentIntentId } = await api.payment.createPaymentIntent(
+                    packId,
+                    selectedContestantId
+                );
+                
+                // Process payment with Stripe
+                const stripe = Stripe(window.STRIPE_PUBLIC_KEY || 'pk_test_placeholder');
+                const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+                    payment_method: {
+                        card: cardElement // You would need to collect card details
+                    }
+                });
+                
+                if (paymentIntent.status === 'succeeded') {
+                    alert('Payment successful! Votes will be added shortly.');
+                }
+                */
+            } catch (error) {
+                console.error('Error processing vote pack:', error);
+                alert('Failed to process vote pack. Please try again.');
+            }
+        }
+        
+        // Simple function to select a contestant (in a real app, this would come from URL params or user selection)
+        function selectContestant(contestantId) {
+            // Store selected contestant ID in localStorage or pass via URL params
+            localStorage.setItem('selectedContestantId', contestantId);
+        }
+        
+        // Get selected contestant (in a real app, this would come from URL params or user selection)
+        function getSelectedContestant() {
+            return localStorage.getItem('selectedContestantId') || '1'; // Default to contestant 1
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // You could pre-select a contestant based on URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const contestantId = urlParams.get('contestantId');
+            if (contestantId) {
+                selectContestant(contestantId);
+            }
+        });
+    </script>
+</body>
+</html>

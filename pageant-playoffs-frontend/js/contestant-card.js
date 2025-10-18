@@ -189,10 +189,12 @@ function setupEventListeners() {
 
 // HANDLE VOTE
 function handleVote() {
-    openVoteModal();
+    // Redirect to premium vote packs page instead of opening modal
+    window.location.href = 'premium-vote-packs.html';
 }
 
-// OPEN VOTE MODAL
+// OPEN VOTE MODAL - No longer needed since we're redirecting
+/*
 function openVoteModal() {
     const modal = document.getElementById('vote-modal');
     if (!modal) return;
@@ -212,8 +214,10 @@ function openVoteModal() {
     
     modal.classList.add('active');
 }
+*/
 
-// CLOSE VOTE MODAL
+// CLOSE VOTE MODAL - No longer needed
+/*
 function closeVoteModal() {
     const modal = document.getElementById('vote-modal');
     modal.classList.remove('active');
@@ -225,6 +229,8 @@ function closeVoteModal() {
         document.getElementById('success-message').classList.remove('active');
     }, 300);
 }
+
+*/
 
 // HANDLE SEND COMMENT
 function handleSendComment() {

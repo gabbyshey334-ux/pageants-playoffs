@@ -138,20 +138,20 @@ function displayContests(contests) {
 
 // Create contest card HTML
 function createContestCard(contest) {
-    const daysLeft = calculateDaysLeft(contest.endDate);
-    const badgeClass = getBadgeClass(contest.stage);
+    const daysLeft = calculateDaysLeft(contest.end_date);
+    const badgeClass = getBadgeClass(contest.level);
     
     return `
         <div class="contest-card" data-contest-id="${contest.id}">
             <div class="contest-card-image">
-                <img src="${contest.image || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600&auto=format&fit=crop&q=60'}" alt="${contest.name}">
-                <div class="contest-badge ${badgeClass}">${contest.stage || 'Qualification'}</div>
+                <img src="${contest.image || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600&auto=format&fit=crop&q=60'}" alt="${contest.title}">
+                <div class="contest-badge ${badgeClass}">${contest.level || 'Qualification'}</div>
             </div>
             <div class="contest-card-content">
-                <h3 class="contest-card-title">${contest.name}</h3>
+                <h3 class="contest-card-title">${contest.title}</h3>
                 <div class="contest-prize">
                     <span class="prize-icon">💰</span>
-                    <span class="prize-amount">${formatCurrency(contest.prizePool)}+ cash prizes</span>
+                    <span class="prize-amount">${formatCurrency(contest.prize_pool)}+ cash prizes</span>
                 </div>
                 <div class="contest-stats">
                     <div class="contest-stat">
@@ -190,7 +190,7 @@ function applyFilters() {
     // Filter by tab
     let filtered = allContests.filter(contest => {
         if (currentTab === 'ongoing') {
-            return contest.status === 'active' || contest.status === 'ongoing';
+            return contest.is_active === true || contest.status === 'ongoing';
         } else {
             return contest.status === 'completed';
         }
@@ -199,7 +199,7 @@ function applyFilters() {
     // Filter by search
     if (searchTerm) {
         filtered = filtered.filter(contest => 
-            contest.name.toLowerCase().includes(searchTerm) ||
+            contest.title.toLowerCase().includes(searchTerm) ||
             (contest.category && contest.category.toLowerCase().includes(searchTerm))
         );
     }
@@ -212,7 +212,7 @@ function applyFilters() {
     // Filter by prize range
     if (prizeRange !== 'all') {
         filtered = filtered.filter(contest => {
-            const prize = contest.prizePool || 0;
+            const prize = contest.prize_pool || 0;
             if (prizeRange === '0-1000') return prize < 1000;
             if (prizeRange === '1000-5000') return prize >= 1000 && prize < 5000;
             if (prizeRange === '5000-10000') return prize >= 5000 && prize < 10000;
@@ -234,11 +234,11 @@ function sortContests(contests, sortBy) {
     
     switch(sortBy) {
         case 'ending-soon':
-            return sorted.sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
+            return sorted.sort((a, b) => new Date(a.end_date) - new Date(b.end_date));
         case 'newest':
-            return sorted.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+            return sorted.sort((a, b) => new Date(b.start_date) - new Date(a.start_date));
         case 'prize-high':
-            return sorted.sort((a, b) => (b.prizePool || 0) - (a.prizePool || 0));
+            return sorted.sort((a, b) => (b.prize_pool || 0) - (a.prize_pool || 0));
         case 'most-popular':
             return sorted.sort((a, b) => (b.contestants || 0) - (a.contestants || 0));
         default:
@@ -253,7 +253,7 @@ function handleSearch(event) {
 
 // Update tab counts
 function updateTabCounts() {
-    const ongoingCount = allContests.filter(c => c.status === 'active' || c.status === 'ongoing').length;
+    const ongoingCount = allContests.filter(c => c.is_active === true || c.status === 'ongoing').length;
     const winnersCount = allContests.filter(c => c.status === 'completed').length;
 
     const ongoingElement = document.getElementById('ongoing-count');
@@ -273,7 +273,7 @@ function calculateDaysLeft(endDate) {
 }
 
 function getBadgeClass(stage) {
-    if (stage === 'Finals') return 'finals';
+    if (stage === 'national') return 'finals';
     return 'qualification';
 }
 
@@ -301,74 +301,80 @@ function getMockContests() {
     return [
         {
             id: 1,
-            name: 'Halloween 🎃 Contest',
+            title: 'Halloween 🎃 Contest',
             category: 'kids',
-            prizePool: 17015,
+            prize_pool: 17015,
             contestants: 1922,
+            is_active: true,
             status: 'ongoing',
-            stage: 'Qualification',
-            startDate: '2024-10-01',
-            endDate: '2024-10-31',
+            level: 'city',
+            start_date: '2024-10-01',
+            end_date: '2024-10-31',
             image: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600&auto=format&fit=crop&q=60'
         },
         {
             id: 2,
-            name: 'Miss Beauty Queen 2024',
+            title: 'Miss Beauty Queen 2024',
             category: 'adult',
-            prizePool: 25000,
+            prize_pool: 25000,
             contestants: 3456,
+            is_active: true,
             status: 'ongoing',
-            stage: 'Finals',
-            startDate: '2024-09-15',
-            endDate: '2024-11-15',
+            level: 'national',
+            start_date: '2024-09-15',
+            end_date: '2024-11-15',
             image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=60'
         },
         {
             id: 3,
-            name: 'Cutest Baby Contest',
+            title: 'Cutest Baby Contest',
             category: 'baby',
-            prizePool: 5000,
+            prize_pool: 5000,
             contestants: 892,
+            is_active: true,
             status: 'ongoing',
-            stage: 'Qualification',
-            startDate: '2024-10-10',
-            endDate: '2024-11-10',
+            level: 'city',
+            start_date: '2024-10-10',
+            end_date: '2024-11-10',
             image: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=600&auto=format&fit=crop&q=60'
         },
         {
             id: 4,
-            name: 'Teen Star Competition',
+            title: 'Teen Star Competition',
             category: 'teen',
-            prizePool: 15000,
+            prize_pool: 15000,
             contestants: 2134,
+            is_active: true,
             status: 'ongoing',
-            stage: 'Qualification',
-            startDate: '2024-10-05',
-            endDate: '2024-11-20',
+            level: 'state',
+            start_date: '2024-10-05',
+            end_date: '2024-11-20',
             image: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600&auto=format&fit=crop&q=60'
         },
         {
             id: 5,
-            name: 'Perfect Couple Contest',
+            title: 'Perfect Couple Contest',
             category: 'couple',
-            prizePool: 10000,
+            prize_pool: 10000,
             contestants: 567,
+            is_active: true,
             status: 'ongoing',
-            stage: 'Qualification',
-            startDate: '2024-10-01',
-            endDate: '2024-11-30',
+            level: 'state',
+            start_date: '2024-10-01',
+            end_date: '2024-11-30',
             image: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&auto=format&fit=crop&q=60'
         },
         {
             id: 6,
-            name: 'Adorable Pets Showdown',
+            title: 'Adorable Pets Showdown',
             category: 'pet',
-            prizePool: 8000,
+            prize_pool: 8000,
             contestants: 1234,
+            is_active: true,
             status: 'ongoing',
-            stage: 'Qualification',
-            startDate: '2024-10-12',
-            endDate: '2024-11-12',
+            level: 'city',
+            start_date: '2024-10-12',
+            end_date: '2024-11-12',
             image: 'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=600&auto=format&fit=crop&q=60'
         }
     ];

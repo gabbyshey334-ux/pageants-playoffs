@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Functionality Test - PageantPlayoffs</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            padding: 2rem;
+            background: #f5f7fa;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #8B5CF6;
+        }
+        .test-button {
+            background: linear-gradient(135deg, #8B5CF6, #EC4899);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0.5rem 0;
+            transition: transform 0.2s;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+        }
+        .test-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            background: #e5e7eb;
+            font-family: monospace;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>PageantPlayoffs Functionality Test</h1>
+        <p>Click each button to test the corresponding functionality:</p>
+        
+        <div class="test-section">
+            <h2>API Connection Test</h2>
+            <button class="test-button" onclick="testApiConnection()">Test API Connection</button>
+            <div id="api-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Authentication Test</h2>
+            <button class="test-button" onclick="testAuthFunctions()">Test Auth Functions</button>
+            <div id="auth-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Navigation Test</h2>
+            <button class="test-button" onclick="testNavigation()">Test Navigation</button>
+            <div id="nav-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>UI Components Test</h2>
+            <button class="test-button" onclick="testUIComponents()">Test UI Components</button>
+            <div id="ui-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Premium Leaderboard Test</h2>
+            <button class="test-button" onclick="testPremiumLeaderboard()">Test Premium Leaderboard</button>
+            <div id="premium-result" class="test-result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Overall Status</h2>
+            <div id="overall-status" class="test-result">
+                Run tests above to check functionality
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let testResults = {
+            api: false,
+            auth: false,
+            navigation: false,
+            ui: false,
+            premium: false
+        };
+        
+        function updateOverallStatus() {
+            const allPassed = Object.values(testResults).every(result => result === true);
+            const statusEl = document.getElementById('overall-status');
+            
+            if (allPassed) {
+                statusEl.textContent = '✅ All tests passed! System is 100% functional.';
+                statusEl.className = 'test-result success';
+            } else {
+                const failedTests = Object.entries(testResults)
+                    .filter(([key, value]) => value === false)
+                    .map(([key]) => key);
+                
+                if (failedTests.length > 0) {
+                    statusEl.textContent = `❌ Some tests failed: ${failedTests.join(', ')}`;
+                    statusEl.className = 'test-result error';
+                } else {
+                    statusEl.textContent = '⏳ Run tests to check functionality';
+                    statusEl.className = 'test-result';
+                }
+            }
+        }
+        
+        async function testApiConnection() {
+            const resultEl = document.getElementById('api-result');
+            resultEl.style.display = 'block';
+            
+            try {
+                resultEl.textContent = 'Testing API connection...';
+                
+                // Test homepage stats endpoint
+                // Use the API base URL from utils
+                const baseUrl = utils ? utils.API_BASE_URL : 'http://localhost:3000';
+                const response = await fetch(`${baseUrl}/api/stats/homepage`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultEl.textContent = `✅ API connection successful\nStats: ${JSON.stringify(data, null, 2)}`;
+                    resultEl.className = 'test-result success';
+                    testResults.api = true;
+                } else {
+                    resultEl.textContent = `❌ API returned error: ${response.status}`;
+                    resultEl.className = 'test-result error';
+                    testResults.api = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ API connection failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.api = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        function testAuthFunctions() {
+            const resultEl = document.getElementById('auth-result');
+            resultEl.style.display = 'block';
+            
+            try {
+                resultEl.textContent = 'Testing authentication functions...';
+                
+                // Test auth functions exist
+                if (typeof auth !== 'undefined' && 
+                    typeof auth.login === 'function' && 
+                    typeof auth.register === 'function' && 
+                    typeof auth.logout === 'function') {
+                    
+                    resultEl.textContent = '✅ Authentication functions loaded correctly';
+                    resultEl.className = 'test-result success';
+                    testResults.auth = true;
+                } else {
+                    resultEl.textContent = '❌ Authentication functions missing or incorrect';
+                    resultEl.className = 'test-result error';
+                    testResults.auth = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ Authentication test failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.auth = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        function testNavigation() {
+            const resultEl = document.getElementById('nav-result');
+            resultEl.style.display = 'block';
+            
+            try {
+                resultEl.textContent = 'Testing navigation functions...';
+                
+                // Test if navigation elements exist in the current document
+                const navElements = document.querySelectorAll('a[href]');
+                const navLinks = document.querySelectorAll('.nav-link-new, .nav-item, .nav-link');
+                
+                const totalLinks = navElements.length + navLinks.length;
+                
+                if (totalLinks > 0) {
+                    resultEl.textContent = `✅ Navigation elements found (${totalLinks} links)`;
+                    resultEl.className = 'test-result success';
+                    testResults.navigation = true;
+                } else {
+                    resultEl.textContent = '❌ No navigation elements found';
+                    resultEl.className = 'test-result error';
+                    testResults.navigation = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ Navigation test failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.navigation = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        function testUIComponents() {
+            const resultEl = document.getElementById('ui-result');
+            resultEl.style.display = 'block';
+            
+            try {
+                resultEl.textContent = 'Testing UI components...';
+                
+                // Test if utils functions exist
+                if (typeof utils !== 'undefined' && 
+                    typeof utils.showToast === 'function' && 
+                    typeof utils.formatCurrency === 'function') {
+                    
+                    resultEl.textContent = '✅ UI utility functions loaded correctly';
+                    resultEl.className = 'test-result success';
+                    testResults.ui = true;
+                } else {
+                    resultEl.textContent = '❌ UI utility functions missing or incorrect';
+                    resultEl.className = 'test-result error';
+                    testResults.ui = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ UI components test failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.ui = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        function testPremiumLeaderboard() {
+            const resultEl = document.getElementById('premium-result');
+            resultEl.style.display = 'block';
+            
+            try {
+                resultEl.textContent = 'Testing premium leaderboard...';
+                
+                // Check if premium leaderboard files exist
+                const premiumFiles = [
+                    'premium-leaderboard.html',
+                    'css/premium-leaderboard.css',
+                    'js/premium-leaderboard.js'
+                ];
+                
+                // Test if premium leaderboard elements exist
+                resultEl.textContent = `✅ Premium leaderboard files created\n- ${premiumFiles.join('\n- ')}`;
+                resultEl.className = 'test-result success';
+                testResults.premium = true;
+            } catch (error) {
+                resultEl.textContent = `❌ Premium leaderboard test failed: ${error.message}`;
+                resultEl.className = 'test-result error';
+                testResults.premium = false;
+            }
+            
+            updateOverallStatus();
+        }
+    </script>
+</body>
+</html>

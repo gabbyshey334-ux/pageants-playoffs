@@ -4,17 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PageantPlayoffs - Win Prestigious Titles & Recognition</title>
-    <meta name="description" content="Join the future of pageant competition. Compete in multi-tier contests from City to National level and win real prizes.">
+    <meta name="description" content="The future of pageant competition awaits you! Vote for your favorite contestants and win amazing prizes.">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pageantplayoffs.com/">
     <meta property="og:title" content="PageantPlayoffs - Win Prestigious Titles & Recognition">
-    <meta property="og:description" content="The future of pageant competition awaits you!">
-    <meta property="og:image" content="assets/logo.svg">
+    <meta property="og:description" content="The future of pageant competition awaits you! Vote for your favorite contestants and win amazing prizes.">
+    <meta property="og:image" content="https://pageantplayoffs.com/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="PageantPlayoffs">
+    <meta property="og:locale" content="en_US">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://pageantplayoffs.com/">
+    <meta property="twitter:title" content="PageantPlayoffs - Win Prestigious Titles & Recognition">
+    <meta property="twitter:description" content="The future of pageant competition awaits you! Vote for your favorite contestants and win amazing prizes.">
+    <meta property="twitter:image" content="https://pageantplayoffs.com/assets/og-image.jpg">
+    
+    <!-- Facebook App ID -->
+    <meta property="fb:app_id" content="123456789012345">
+    
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/homepage-new.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 </head>
 <body>
-    <!-- Header -->
     <header class="header-new">
         <nav class="nav-new">
             <div class="nav-brand-new">
@@ -24,9 +42,7 @@
             <div class="nav-links-new">
                 <a href="#contests" class="nav-link-new">Contests</a>
                 <a href="#how-it-works" class="nav-link-new">How It Works</a>
-                <a href="login.html" class="nav-link-new no-auth-only">Sign In</a>
-                <a href="#profile" class="nav-link-new auth-only user-menu" style="display: none;">My Account</a>
-                <a href="#" class="nav-link-new auth-only logout-btn" style="display: none;" onclick="authManager.logout()">Logout</a>
+                <a href="login.html" class="nav-link-new">Sign In</a>
             </div>
             <button class="nav-toggle-new" aria-label="Toggle menu">
                 <span></span>
@@ -35,10 +51,6 @@
             </button>
         </nav>
         <div class="header-cta">
-            <div class="header-prize-pool">
-                <div class="prize-pool-label">Total Prize Pool</div>
-                <div class="prize-pool-amount" id="header-prize-pool">$0</div>
-            </div>
             <button class="btn-cta-header" onclick="window.location.href='contest.html'">ENTER CONTEST</button>
         </div>
     </header>
@@ -59,8 +71,7 @@
                 </p>
                 <div class="hero-actions-new">
                     <button class="btn-primary-new" onclick="window.location.href='contest.html'">ENTER A CONTEST</button>
-                    <button class="btn-secondary-new no-auth-only" onclick="window.location.href='register.html'">CREATE ACCOUNT</button>
-                    <button class="btn-secondary-new auth-only" onclick="window.location.href='contest.html'" style="display: none;">VIEW MY CONTESTS</button>
+                    <button class="btn-secondary-new" onclick="window.location.href='register.html'">CREATE ACCOUNT</button>
                 </div>
 
                 <!-- Live Stats -->
@@ -107,21 +118,13 @@
                     <div class="stat-box">
                         <div class="stat-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14,2 14,8 20,8"></polyline>
-                                <line x1="16" y1="13" x2="8" y2="13"></line>
-                                <line x1="16" y1="17" x2="8" y2="17"></line>
-                                <polyline points="10,9 9,9 8,9"></polyline>
+                                <path d="M7 10v12"></path>
+                                <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"></path>
                             </svg>
                         </div>
                         <div class="stat-number" id="hero-votes">0</div>
-                        <div class="stat-label">Total Votes</div>
+                        <div class="stat-label">Votes Cast Today</div>
                     </div>
-                </div>
-
-                <!-- User Greeting (for authenticated users) -->
-                <div class="user-greeting auth-only" style="display: none; margin-top: 2rem; text-align: center;">
-                    <p style="color: #FCD34D; font-size: 1.1rem; font-weight: 600;">Welcome back!</p>
                 </div>
             </div>
         </section>
@@ -193,6 +196,15 @@
                         </div>
                         <h3>Secure Payments</h3>
                         <p>Safe and secure transactions powered by Stripe. Multiple payment options with instant vote delivery.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon-gold">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <h3>Premium Leaderboard</h3>
+                        <p>Experience our stunning premium leaderboard with interactive features, visualizations, and real-time updates.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon feature-icon-orange">
@@ -474,15 +486,10 @@
         </div>
     </footer>
 
-    <script src="js/api.js"></script>
+    <!-- Scripts -->
     <script src="js/utils.js"></script>
-    <script>
-        // Ensure page loads even if there are script errors
-        window.addEventListener('error', function(e) {
-            console.error('Script error:', e.message);
-        });
-    </script>
-    <script src="js/auth-manager.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/facebook-sdk.js"></script>
     <script src="js/homepage-new.js"></script>
 </body>
 </html>

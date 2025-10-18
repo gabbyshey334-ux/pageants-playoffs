@@ -1,12 +1,5 @@
 // API Integration Module
-(function() {
-    // Prevent redeclaration if script loads twice
-    if (window.api) {
-        console.warn('API module already loaded');
-        return;
-    }
-
-const API_BASE_URL = 'http://localhost:3000';
+const API_BASE_URL = 'http://localhost:3000'; // Backend server
 
 // API Headers
 function getHeaders() {
@@ -23,41 +16,29 @@ function getHeaders() {
 }
 
 // Handle API errors
-async function handleApiError(error) {
+function handleApiError(error) {
     console.error('API Error:', error);
     
     if (error.response) {
         // Server responded with error
-        let errorData;
-        try {
-            errorData = await error.response.json();
-        } catch (e) {
-            errorData = { error: error.response.statusText };
-        }
-        
-        const message = errorData.error || errorData.message || error.response.statusText;
+        const message = error.response.data?.message || error.response.statusText;
+        utils.showToast(message, 'error');
         
         if (error.response.status === 401) {
             // Unauthorized - clear token and redirect to login
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            if (!window.location.pathname.includes('login.html')) {
-                window.location.href = '/login.html';
-            }
+            window.location.href = '/login.html';
         }
-        
-        const errorObj = new Error(message);
-        errorObj.status = error.response.status;
-        errorObj.data = errorData;
-        throw errorObj;
     } else if (error.request) {
         // Request made but no response
-        console.error('Network error - no response received');
-        throw new Error('Cannot connect to server. Please ensure the backend is running on http://localhost:3000');
+        utils.showToast('Network error. Please check your connection.', 'error');
     } else {
         // Something else happened
-        throw new Error(error.message || 'An unexpected error occurred');
+        utils.showToast('An unexpected error occurred.', 'error');
     }
+    
+    throw error;
 }
 
 // Generic API request
@@ -69,26 +50,18 @@ async function apiRequest(endpoint, options = {}) {
             ...options
         };
         
-        console.log(`API Request: ${options.method || 'GET'} ${url}`);
-        
         const response = await fetch(url, config);
         
         if (!response.ok) {
             const error = new Error(`HTTP error! status: ${response.status}`);
             error.response = response;
-            await handleApiError(error);
+            throw error;
         }
         
         const data = await response.json();
-        console.log(`API Response:`, data);
         return data;
     } catch (error) {
-        if (error.message && (error.status || error.data)) {
-            // Already processed by handleApiError
-            throw error;
-        }
-        // Network or other error
-        await handleApiError(error);
+        handleApiError(error);
     }
 }
 
@@ -214,6 +187,14 @@ const authApi = {
         });
     },
     
+    // Facebook login
+    async facebookLogin(accessToken) {
+        return apiRequest('/api/auth/facebook', {
+            method: 'POST',
+            body: JSON.stringify({ accessToken })
+        });
+    },
+    
     // Get current user
     async getCurrentUser() {
         return apiRequest('/api/auth/me');
@@ -231,14 +212,6 @@ const authApi = {
     async logout() {
         return apiRequest('/api/auth/logout', {
             method: 'POST'
-        });
-    },
-
-    // Facebook login
-    async facebookLogin(accessToken) {
-        return apiRequest('/api/auth/facebook', {
-            method: 'POST',
-            body: JSON.stringify({ access_token: accessToken })
         });
     }
 };
@@ -306,6 +279,7 @@ const adminApi = {
         });
     }
 };
+
 // Real-time updates
 const realtimeApi = {
     // Subscribe to contest updates
@@ -369,5 +343,3 @@ window.api = {
     realtime: realtimeApi,
     cache
 };
-
-})(); // End IIFE

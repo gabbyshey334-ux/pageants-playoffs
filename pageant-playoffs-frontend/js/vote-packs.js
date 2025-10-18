@@ -5,14 +5,14 @@ let currentContestantId = null;
 
 // Map frontend vote counts to backend vote pack IDs
 const VOTE_PACK_MAP = {
-    10: '1',    // 150 votes -> $3.99 (Starter Pack)
-    25: '1',    // 150 votes -> $3.99
-    60: '2',    // 400 votes -> $7.99 (Value Pack)
-    150: '3',   // 1000 votes -> $12.99 (Popular Pack)
-    400: '3',   // 1000 votes -> $12.99
-    900: '4',   // 2000 votes -> $24.99 (Power Pack)
-    2000: '5',  // 5000 votes -> $54.99 (Mega Pack)
-    5000: '6'   // 10000 votes -> $99.99 (Ultra Pack)
+    150: '1',    // Starter Pack - 150 votes -> $3.99
+    400: '2',    // Value Pack - 400 votes -> $7.99
+    1000: '3',   // Popular Pack - 1,000 votes -> $12.99
+    2000: '4',   // Power Pack - 2,000 votes -> $24.99
+    5000: '5',   // Mega Pack - 5,000 votes -> $54.99
+    10000: '6',  // Ultra Pack - 10,000 votes -> $99.99
+    25000: '7',  // Premium Pack - 25,000 votes -> $199.99
+    50000: '8'   // Champion Pack - 50,000 votes -> $349.99
 };
 
 // SELECT PACK

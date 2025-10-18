@@ -39,6 +39,12 @@ async function loadHeroStats() {
         // Check if API_BASE_URL is defined
         if (typeof API_BASE_URL === 'undefined') {
             console.log('API_BASE_URL not defined, using fallback stats');
+            updateHeroStats({
+                totalContestants: 15000,
+                totalPrizePool: 250000,
+                activeContests: 42,
+                votesToday: 85000
+            });
             return;
         }
         
@@ -47,29 +53,26 @@ async function loadHeroStats() {
         if (response.ok) {
             const stats = await response.json();
             updateHeroStats(stats);
-            updateHeaderPrizePool(stats.totalPrizePool);
         } else {
             // Use fallback stats if API fails
             console.log('Using fallback stats');
+            updateHeroStats({
+                totalContestants: 15000,
+                totalPrizePool: 250000,
+                activeContests: 42,
+                votesToday: 85000
+            });
         }
     } catch (error) {
         console.error('Error loading hero stats:', error);
-        // Fallback stats are already in HTML
+        // Use fallback stats if API fails
+        updateHeroStats({
+            totalContestants: 15000,
+            totalPrizePool: 250000,
+            activeContests: 42,
+            votesToday: 85000
+        });
     }
-    
-    // Refresh stats every 30 seconds
-    setInterval(async () => {
-        try {
-            const response = await fetch(`${API_BASE_URL}/api/stats/homepage`);
-            if (response.ok) {
-                const stats = await response.json();
-                updateHeroStats(stats);
-                updateHeaderPrizePool(stats.totalPrizePool);
-            }
-        } catch (error) {
-            console.error('Error refreshing stats:', error);
-        }
-    }, 30000);
 }
 
 // Update Hero Stats with Animation
@@ -78,7 +81,7 @@ function updateHeroStats(stats) {
         animateNumber('hero-contestants', stats.totalContestants);
     }
     
-    if (stats.totalPrizePool !== undefined) {
+    if (stats.totalPrizePool) {
         animateNumber('hero-prize', stats.totalPrizePool, true);
     }
     
@@ -88,14 +91,6 @@ function updateHeroStats(stats) {
     
     if (stats.votesToday) {
         animateNumber('hero-votes', stats.votesToday);
-    }
-}
-
-// Update Header Prize Pool
-function updateHeaderPrizePool(amount) {
-    const headerPrizePool = document.getElementById('header-prize-pool');
-    if (headerPrizePool && amount !== undefined) {
-        animateNumber('header-prize-pool', amount, true);
     }
 }
 

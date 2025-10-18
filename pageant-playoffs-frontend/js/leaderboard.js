@@ -398,16 +398,46 @@ function shareContestant(contestantId, platform) {
     if (!contestant) return;
     
     const shareUrl = `${window.location.origin}/contestant.html?id=${contestantId}`;
-    const shareText = `Vote for ${contestant.name} in the ${leaderboardState.contest?.title || 'contest'}!`;
+    const shareText = `Vote for ${contestant.name} in the ${leaderboardState.contest?.title || 'contest'}! #PageantPlayoffs`;
     
-    if (navigator.share) {
-        navigator.share({
-            title: `Vote for ${contestant.name}`,
-            text: shareText,
-            url: shareUrl
-        });
-    } else {
-        utils.copyToClipboard(shareUrl);
+    switch (platform) {
+        case 'facebook':
+            // Use Facebook Share Dialog for better integration
+            if (window.FB) {
+                window.FB.ui({
+                    method: 'share',
+                    href: shareUrl,
+                    quote: shareText
+                }, function(response) {
+                    if (response && !response.error_message) {
+                        utils.showToast('Successfully shared on Facebook!');
+                    } else {
+                        utils.showToast('Failed to share on Facebook', 'error');
+                    }
+                });
+            } else {
+                // Fallback to web share API
+                if (navigator.share) {
+                    navigator.share({
+                        title: `Vote for ${contestant.name}`,
+                        text: shareText,
+                        url: shareUrl
+                    });
+                } else {
+                    utils.copyToClipboard(shareUrl);
+                }
+            }
+            break;
+        default:
+            if (navigator.share) {
+                navigator.share({
+                    title: `Vote for ${contestant.name}`,
+                    text: shareText,
+                    url: shareUrl
+                });
+            } else {
+                utils.copyToClipboard(shareUrl);
+            }
     }
 }
 

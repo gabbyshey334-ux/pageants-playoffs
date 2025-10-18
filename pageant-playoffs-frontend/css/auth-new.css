@@ -179,6 +179,13 @@
 
 .social-login {
     margin-bottom: var(--spacing-6);
+    text-align: center;
+}
+
+.social-login h3 {
+    margin-bottom: var(--spacing-4);
+    color: var(--gray-700);
+    font-weight: 600;
 }
 
 .btn--facebook {
@@ -191,11 +198,22 @@
     justify-content: center;
     gap: var(--spacing-2);
     font-size: var(--font-size-base);
+    font-weight: 600;
+    padding: var(--spacing-3);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 4px 6px rgba(24, 119, 242, 0.3);
+    transition: all var(--transition-fast);
+    margin-bottom: var(--spacing-3);
 }
 
 .btn--facebook:hover {
     background: #166FE5;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(24, 119, 242, 0.4);
+}
+
+.btn--facebook:active {
+    transform: translateY(0);
 }
 
 .social-icon {
@@ -314,93 +332,19 @@
     font-weight: 600;
 }
 
-.auth-form {
-    width: 100%;
-    position: relative;
-}
-
-/* Error Messages */
-.form-error {
-    display: none;
-    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
-    border: 1px solid #fecaca;
-    border-left: 4px solid var(--secondary-orange);
-    color: #dc2626;
-    padding: var(--spacing-4);
-    border-radius: var(--radius);
-    margin-bottom: var(--spacing-6);
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    box-shadow: 0 2px 4px rgba(220, 38, 38, 0.1);
-    animation: slideDown 0.3s ease-out;
-}
-
-.form-error:before {
-    content: '⚠️';
-    font-size: var(--font-size-lg);
-    margin-right: var(--spacing-2);
-    vertical-align: middle;
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 1;
-        transform: translateY(0);
-        max-height: 100px;
-    }
-    to {
-        opacity: 0;
-        transform: translateY(-10px);
-        max-height: 0;
-    }
-}
-
 .error-message {
     display: none;
     color: var(--secondary-orange);
     font-size: var(--font-size-sm);
     margin-top: var(--spacing-1);
-    font-weight: 500;
-    animation: fadeIn 0.2s ease-out;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
 }
 
 .form-group.error input {
     border-color: var(--secondary-orange);
-    background-color: #fef7f7;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
 }
 
 .form-group.error .error-message {
     display: block;
-    color: var(--secondary-orange);
-}
-
-/* Success States */
-.form-success {
-    display: none;
-    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-    border: 1px solid #bbf7d0;
-    border-left: 4px solid #16a34a;
-    color: #166534;
-    padding: var(--spacing-4);
-    border-radius: var(--radius);
-    margin-bottom: var(--spacing-6);
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    box-shadow: 0 2px 4px rgba(22, 163, 74, 0.1);
-    animation: slideDown 0.3s ease-out;
-}
-
-.form-success:before {
-    content: '✅';
-    font-size: var(--font-size-lg);
-    margin-right: var(--spacing-2);
-    vertical-align: middle;
 }
 
 /* Responsive */

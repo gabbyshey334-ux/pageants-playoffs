@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Test - PageantPlayoffs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Final Test - PageantPlayoffs</h1>
+    
+    <div class="test-section info">
+        <h2>Test Information</h2>
+        <p>This page will run the exact same tests as the original functionality test.</p>
+    </div>
+    
+    <div class="test-section">
+        <h2>API Connection Test</h2>
+        <button onclick="runApiTest()">Run API Test</button>
+        <div id="api-result" style="display: none;"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Navigation Test</h2>
+        <button onclick="runNavTest()">Run Navigation Test</button>
+        <div id="nav-result" style="display: none;"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Overall Status</h2>
+        <div id="overall-status">Run tests above to check functionality</div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+        let testResults = {
+            api: false,
+            navigation: false
+        };
+        
+        function updateOverallStatus() {
+            const allPassed = Object.values(testResults).every(result => result === true);
+            const statusEl = document.getElementById('overall-status');
+            
+            if (allPassed) {
+                statusEl.textContent = '✅ All tests passed! System is 100% functional.';
+                statusEl.className = 'test-section success';
+            } else {
+                const failedTests = Object.entries(testResults)
+                    .filter(([key, value]) => value === false)
+                    .map(([key]) => key);
+                
+                if (failedTests.length > 0) {
+                    statusEl.textContent = `❌ Some tests failed: ${failedTests.join(', ')}`;
+                    statusEl.className = 'test-section error';
+                } else {
+                    statusEl.textContent = '⏳ Run tests to check functionality';
+                    statusEl.className = 'test-section info';
+                }
+            }
+        }
+        
+        async function runApiTest() {
+            const resultEl = document.getElementById('api-result');
+            resultEl.style.display = 'block';
+            
+            try {
+                resultEl.textContent = 'Testing API connection...';
+                resultEl.className = 'test-section info';
+                
+                // Test homepage stats endpoint
+                const baseUrl = utils ? utils.API_BASE_URL : 'http://localhost:3000';
+                const response = await fetch(`${baseUrl}/api/stats/homepage`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultEl.textContent = `✅ API connection successful\nStats: ${JSON.stringify(data, null, 2)}`;
+                    resultEl.className = 'test-section success';
+                    testResults.api = true;
+                } else {
+                    resultEl.textContent = `❌ API returned error: ${response.status}`;
+                    resultEl.className = 'test-section error';
+                    testResults.api = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ API connection failed: ${error.message}`;
+                resultEl.className = 'test-section error';
+                testResults.api = false;
+            }
+            
+            updateOverallStatus();
+        }
+        
+        function runNavTest() {
+            const resultEl = document.getElementById('nav-result');
+            resultEl.style.display = 'block';
+            
+            try {
+                resultEl.textContent = 'Testing navigation functions...';
+                resultEl.className = 'test-section info';
+                
+                // Test if navigation elements exist in the current document
+                const navElements = document.querySelectorAll('a[href]');
+                const navLinks = document.querySelectorAll('.nav-link-new, .nav-item, .nav-link');
+                
+                const totalLinks = navElements.length + navLinks.length;
+                
+                if (totalLinks > 0) {
+                    resultEl.textContent = `✅ Navigation elements found (${totalLinks} links)`;
+                    resultEl.className = 'test-section success';
+                    testResults.navigation = true;
+                } else {
+                    resultEl.textContent = '❌ No navigation elements found';
+                    resultEl.className = 'test-section error';
+                    testResults.navigation = false;
+                }
+            } catch (error) {
+                resultEl.textContent = `❌ Navigation test failed: ${error.message}`;
+                resultEl.className = 'test-section error';
+                testResults.navigation = false;
+            }
+            
+            updateOverallStatus();
+        }
+    </script>
+</body>
+</html>
